@@ -1346,7 +1346,7 @@ Logout terminates the session: clears JWT, refresh token, and cached user/permis
 | Cashier | Close POS; reconcile till; run Consolidate if daily policy |
 | Pharmacist | Clear On Hold dispenses with handover notes |
 | Warehouse | Complete in-transit transfer receipts |
-| Finance | Import bank statement; record expenses |
+| Finance | Import bank statement; Record Expense s |
 | Admin | Review notifications; check branch sync status |
 
 ### 11.5 Security notes

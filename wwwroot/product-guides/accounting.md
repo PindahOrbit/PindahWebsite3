@@ -41,7 +41,7 @@ Learn more at [pindah.org](https://pindah.org)
 
 Accounting & Sales is the financial engine of **Pindah Basa**. Every monetary movement — money received from customers, money paid to suppliers and for expenses, invoices outstanding, quotations in progress, POS sales, and bank statement lines — posts as balanced double-entry journals into the general ledger.
 
-The module is built around your **chart of accounts**. Day-to-day operators use **Point of Sale**, **Invoices**, and **Quotations**. Finance teams manage **Journals**, **Fiscal Periods**, **Trial Balance**, **Financial Statements**, **VAT Return**, and **Ledger Health**. Cash movements use **Receive Money**, **Spend Money**, and **Import Bank Statement**.
+The module is built around your **chart of accounts**. Day-to-day operators use **Point of Sale**, **Invoices**, and **Quotations**. Finance teams manage **Journals**, **Fiscal Periods**, **Trial Balance**, **Financial Statements**, **VAT Return**, and **Ledger Health**. Cash movements use **Record Income **, **Record Expense **, and **Import Bank Statement**.
 
 Accounting works hand in hand with **Inventory & Stock**: every POS sale and invoice line reduces stock; stock receipts update costs that feed valuation. Pharmacy dispenses can collect payment through the same sales flow. Supplier bills and supplier payments live under **Procurement**, but appear under Purchases and Payables in the Accounting menu for convenience.
 
@@ -56,7 +56,7 @@ Document numbers (**INV-**, **JE-**, **ORD-**, **S-**, **RX-**, **RFQ-**, **PO-*
 | Role | How they use Accounting |
 |------|-------------------------|
 | **Finance managers and accountants** | Chart of accounts, journals, fiscal periods, statements, VAT, ledger health |
-| **Bookkeepers** | Daily receive/spend money, invoice payments, bank import, trial balance |
+| **Bookkeepers** | Daily receive/Record Expense , invoice payments, bank import, trial balance |
 | **Cashiers and retail staff** | Point of Sale, receipt printing, sales register |
 | **Sales teams** | Quotations, invoices, customers, sales orders |
 | **Procurement** | RFQs, purchase orders; supplier bills/payments; supplier statements |
@@ -75,7 +75,7 @@ Document numbers (**INV-**, **JE-**, **ORD-**, **S-**, **RX-**, **RFQ-**, **PO-*
 - Fiscal years and periods (open, soft-close, close, reopen, year close, FX revaluation)
 - VAT return preview and filing
 - Ledger health diagnostics with one-click Fix for common gaps
-- Receive Money / Spend Money cash journals
+- Record Income  / Record Expense  cash journals
 - Bank statement import (standard and AI-assisted)
 - Point of Sale with till, customer, barcode, tax codes
 - Invoices with real `INV-` numbers at create, payments, credit notes, reverse, email, PDF
@@ -111,7 +111,7 @@ Document numbers (**INV-**, **JE-**, **ORD-**, **S-**, **RX-**, **RFQ-**, **PO-*
 | **Supplier statement** | Subledger view of what you owe each supplier (invoices − payments) |
 | **POS sale** | Over-the-counter sale — stock + journals immediately |
 | **Settlement account** | GL account a payment method posts into (Cash, Ecocash, Paynow, …) |
-| **Cash and Bank** | Receive Money, Spend Money, bank import — day-to-day cash book equivalent |
+| **Cash and Bank** | Record Income , Record Expense , bank import — day-to-day cash book equivalent |
 | **Ledger health** | Diagnostics: unbalanced entries, unposted docs, AR/AP/inventory recon |
 
 ---
@@ -133,8 +133,8 @@ Open **Accounting** in the left sidebar of **Pindah Basa**.
 | | Supplier Bills | `/procurement/supplier-invoices` |
 | | Pay Suppliers | `/procurement/payments` |
 | | Supplier Statement | `/stock/suppliers/statement` |
-| **Cash and Bank** | Receive Money | `/accounting/cash/receive-money` |
-| | Spend Money | `/accounting/cash/spend-money` |
+| **Cash and Bank** | Record Income  | `/accounting/cash/receive-money` |
+| | Record Expense  | `/accounting/cash/spend-money` |
 | | Import Bank Statement | `/accounting/cash/import-statement` |
 | | Bank Accounts | `/accounting/banks` |
 | | Payment Methods | `/accounting/payment-methods` |
@@ -174,7 +174,7 @@ Related screens outside the Accounting sidebar (same organisation):
 6. [Journals](#journals)
 7. [General Ledger and Account Activity](#general-ledger-and-account-activity)
 8. [Fiscal Periods](#fiscal-periods)
-9. [Receive Money and Spend Money](#receive-money-and-spend-money)
+9. [Record Income  and Record Expense ](#receive-money-and-spend-money)
 10. [Import Bank Statement](#import-bank-statement)
 11. [Banks and Payment Methods](#banks-and-payment-methods)
 12. [Point of Sale](#point-of-sale)
@@ -243,8 +243,8 @@ Also typically shown:
 |---------|---------|
 | Date range | Filter KPIs and charts |
 | Currency | Report currency (e.g. USD, ZWL) |
-| **Receive Money** | Open cash receipt form |
-| **Spend Money** | Open cash payment form |
+| **Record Income ** | Open cash receipt form |
+| **Record Expense ** | Open cash payment form |
 | **Summary** | Condensed period summary |
 | **Consolidate** | Backfill missing sales journals |
 | **Actions** | Shortcuts (Import Bank Statement, statements, CoA, journals, invoices, customers, …) |
@@ -277,7 +277,7 @@ Go to **Settings → System Accounts** and map at least:
 | `VAT_OUTPUT` / `VAT_INPUT` | VAT control accounts |
 | `FX_GAIN` / `FX_LOSS` | Required for FX revaluation |
 
-Without **Cash**, Receive Money, Spend Money, and bank import commit cannot post.
+Without **Cash**, Record Income , Record Expense , and bank import commit cannot post.
 
 ### Step 3 — Fiscal year
 
@@ -297,7 +297,7 @@ Ensure **Locations** and **Tills** exist in Stock. POS requires a till.
 
 ### Step 6 — Smoke test
 
-1. Post a small **Spend Money** expense.
+1. Post a small **Record Expense ** expense.
 2. Run a test **POS sale**.
 3. Run **Consolidate** if needed.
 4. Open **Trial Balance** — debits should equal credits.
@@ -466,15 +466,15 @@ Close checklist typically checks: no open posting failures, suspense/rounding cl
 
 ---
 
-## Receive Money and Spend Money
+## Record Income  and Record Expense 
 
 **Cash and Bank** is the day-to-day cash book in Pindah Basa: ad-hoc inflows and outflows that are not tied to a customer invoice or supplier bill. Posted lines appear in **Journals**, **General Ledger**, and **Account Activity** for the Cash system account (and for bank lines after statement import).
 
-### Receive Money
+### Record Income 
 
-**Path:** Accounting → Cash and Bank → Receive Money
+**Path:** Accounting → Cash and Bank → Record Income 
 
-![Screenshot: Receive Money](./screenshots/09-receive-money.png)
+![Screenshot: Record Income ](./screenshots/09-receive-money.png)
 
 | Field | Required | Purpose |
 |-------|----------|---------|
@@ -485,17 +485,17 @@ Close checklist typically checks: no open posting failures, suspense/rounding cl
 | Reference | No | Receipt / transfer ref |
 | Description | No | Notes |
 
-Click **Receive Money**. System debits **Cash** (system account) and credits the revenue account.
+Click **Record Income **. System debits **Cash** (system account) and credits the revenue account.
 
 **Use for:** consulting fees, deposits, ad-hoc income not tied to an invoice.
 
-### Spend Money
+### Record Expense 
 
-**Path:** Accounting → Cash and Bank → Spend Money
+**Path:** Accounting → Cash and Bank → Record Expense 
 
-![Screenshot: Spend Money](./screenshots/10-spend-money.png)
+![Screenshot: Record Expense ](./screenshots/10-spend-money.png)
 
-Same pattern for outflows: Expense Account, optional **Job Card** link for job profitability, Amount, Reference, Description → **Spend Money**.
+Same pattern for outflows: Expense Account, optional **Job Card** link for job profitability, Amount, Reference, Description → **Record Expense **.
 
 Posted effect: **Dr Expense / Cr Cash** (Cash system account).
 
@@ -503,9 +503,9 @@ Posted effect: **Dr Expense / Cr Cash** (Cash system account).
 
 | Goal | How to record it |
 |------|------------------|
-| Petty cash / till expense | **Spend Money** → pick expense account |
+| Petty cash / till expense | **Record Expense ** → pick expense account |
 | Bank payment for an expense (not a supplier AP bill) | Prefer **Import Bank Statement** and map the line to the expense account, or post a **manual journal** Dr Expense / Cr Bank |
-| Supplier invoice payment | Do **not** use Spend Money — use **Pay Suppliers** so AP clears correctly |
+| Supplier invoice payment | Do **not** use Record Expense  — use **Pay Suppliers** so AP clears correctly |
 
 To review cash movements like a cash book register: open **Account Activity** for the Cash (and bank) accounts, or filter **Journals** by date.
 
@@ -778,7 +778,7 @@ If GRNI stays non-zero at month-end, use **Ledger Health** and open receipts awa
 | **Books** | **Dr AP / Cr** the settlement account on the payment method (Cash, Bank, mobile money, …) |
 | **Cash book** | The credit lands in Cash/Bank through the payment method’s **Settles Into** account — configure that under Cash and Bank → Payment Methods |
 
-Do not use **Spend Money** to pay an approved supplier bill; that would expense cash without clearing AP.
+Do not use **Record Expense ** to pay an approved supplier bill; that would expense cash without clearing AP.
 
 #### 5. Supplier reconciliation — amount owed per supplier
 
@@ -805,8 +805,8 @@ Physical stock reduces on the sale; the COGS journal credits inventory in the le
 
 | Situation | Screen | Typical posting |
 |-----------|--------|-----------------|
-| Petty cash / cash expense | **Spend Money** | Dr Expense / Cr Cash |
-| Ad-hoc income (not an invoice) | **Receive Money** | Dr Cash / Cr income |
+| Petty cash / cash expense | **Record Expense ** | Dr Expense / Cr Cash |
+| Ad-hoc income (not an invoice) | **Record Income ** | Dr Cash / Cr income |
 | Bank statement line (expense or income) | **Import Bank Statement** | Mapped journal to expense/income and cash/bank |
 | One-off correction | **Journals** → New Journal | Manual balanced entry |
 
@@ -823,7 +823,7 @@ Review running cash activity under **Account Activity** (Cash / bank accounts) o
 | Pay what you owe | Pay Suppliers |
 | See balances by supplier | Supplier Statement |
 | Sell and recognise revenue + COGS | POS or Invoices |
-| Record rent / utilities / petty cash | Spend Money (or bank import) |
+| Record rent / utilities / petty cash | Record Expense  (or bank import) |
 
 ### Prerequisites checklist
 
@@ -988,7 +988,7 @@ From the Financial Dashboard **Consolidate** action:
 | **Procurement** | RFQs (no GL); supplier invoices & payments post AP; linked from Purchases and Payables |
 | **Pharmacy** | Dispense can create sales/invoices; same GL |
 | **HR & Payroll** | Payroll approve/pay posts expense and cash journals |
-| **Projects / Job Cards** | Spend Money can link expenses to jobs |
+| **Projects / Job Cards** | Record Expense  can link expenses to jobs |
 | **Organisation** | Roles and permissions gate Accounting screens |
 
 ### Automatic posting events (reference)
@@ -1002,8 +1002,8 @@ From the Financial Dashboard **Consolidate** action:
 | Goods received (GRN) | Dr inventory / Cr GRNI |
 | Supplier invoice approved | Dr GRNI (+ VAT in) / Cr AP |
 | Supplier payment | Dr AP / Cr cash/bank (payment method settlement) |
-| Spend Money | Dr expense / Cr Cash |
-| Receive Money | Dr Cash / Cr income |
+| Record Expense  | Dr expense / Cr Cash |
+| Record Income  | Dr Cash / Cr income |
 | Tax return filed | Clears VAT output/input into control |
 | Year close | Closes P&L to retained earnings |
 
@@ -1017,7 +1017,7 @@ For the step-by-step purchase-to-pay and cash-expense path, see [Purchasing and 
 
 1. Open tills; process **POS** sales (revenue + COGS + stock).
 2. Raise / send customer **invoices** and **quotations**.
-3. **Receive Money** / **Spend Money** for ad-hoc cash (cash-book style expenses and income).
+3. **Record Income ** / **Record Expense ** for ad-hoc cash (cash-book style expenses and income).
 4. Record customer invoice **payments**.
 5. Receive goods (**GRN**), capture/approve **supplier bills**, and **Pay Suppliers** as deliveries and invoices arrive.
 6. Glance at **Dashboard**, **Supplier Statement** balances, and any **Ledger Health** failures.
@@ -1040,7 +1040,7 @@ Follow [Consolidation and Month-End](#consolidation-and-month-end). Confirm GRNI
 
 | Situation | What to do |
 |-----------|------------|
-| Cannot Receive/Spend Money | Map **CASH** on System Accounts |
+| Cannot Receive/Record Expense  | Map **CASH** on System Accounts |
 | POS shows “Select a till” / no products | Choose till; confirm stock at that location |
 | Invoice has no journal | Leave Draft → Pending/Paid, or run Consolidate / Ledger Health **Fix** |
 | Trial balance does not balance | Ledger Health → unbalanced journals; **Repair balance** or Fix ENTRY_BALANCE |
@@ -1052,7 +1052,7 @@ Follow [Consolidation and Month-End](#consolidation-and-month-end). Confirm GRNI
 | Supplier bill not in Accounting | Use Purchases → Supplier Bills (Procurement) |
 | Expected AP on goods receipt, but only GRNI moved | Correct — AP posts when the **supplier invoice is approved**; see [Purchasing and Accounting Workflow](#purchasing-and-accounting-workflow) |
 | Cannot see what is owed to suppliers | Purchases → **Supplier Statement** |
-| Paid a supplier with Spend Money; AP still open | Reverse/correct and use **Pay Suppliers** instead |
+| Paid a supplier with Record Expense ; AP still open | Reverse/correct and use **Pay Suppliers** instead |
 | Vendor quote posted to the ledger | Use Procurement → **RFQs** for supplier quotes; Accounting Quotations are for customers |
 
 ---
