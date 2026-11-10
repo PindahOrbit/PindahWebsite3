@@ -288,6 +288,28 @@ namespace PindahWebsite3.Data
                     IsPublished = true,
                     SortOrder = 1,
                     DateAdded = DateTime.UtcNow
+                },
+                new Download
+                {
+                    Title = "Pindah Branch Installer 1.0.4",
+                    Description = "Branch package for Pindah Branch (local API, UI, and startup scripts).",
+                    FileUrl = "https://pindah.org/installers/PindahBranch-1.0.4.zip",
+                    FileType = "ZIP",
+                    Platform = "Windows",
+                    IsPublished = true,
+                    SortOrder = 2,
+                    DateAdded = DateTime.UtcNow
+                },
+                new Download
+                {
+                    Title = "Pindah Basa Tenant Database (2240)",
+                    Description = "SQL Server backup (.bak) for tenant database restore during branch setup.",
+                    FileUrl = "https://pindah.org/installers/PindahBasa_Tenant_2240.bak",
+                    FileType = "BAK",
+                    Platform = "SQL Server",
+                    IsPublished = true,
+                    SortOrder = 3,
+                    DateAdded = DateTime.UtcNow
                 }
             };
 

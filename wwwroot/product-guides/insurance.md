@@ -378,6 +378,7 @@ Ask cross-module questions from the header Analyst panel — for example trends 
 
 ## Related Documentation
 
+- [Insurance — Sales Call Sheet](insurance-summary.md) — two-page CRM / leads talking document
 - [All Modules](all-modules.md) — full platform module index
 - [Organisation](organisation.md) — roles, permissions, and module activation
 - [CRM](crm.md) — customer and broker relationship management

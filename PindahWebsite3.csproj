@@ -7,6 +7,13 @@
 	  <UseSharedCompilation>false</UseSharedCompilation>
   </PropertyGroup>
 
+  <!-- Large installers are copied to IIS wwwroot/installers separately (C: staging lacks space). -->
+  <ItemGroup>
+    <Content Update="wwwroot\installers\**\*.exe" CopyToPublishDirectory="Never" />
+    <Content Update="wwwroot\installers\**\*.zip" CopyToPublishDirectory="Never" />
+    <Content Update="wwwroot\installers\**\*.bak" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Markdig" Version="1.3.2" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.28" />

@@ -63,6 +63,7 @@ if (!builder.Environment.IsDevelopment())
         options.EnableForHttps = true;
     });
 }
+builder.Services.AddResponseCaching();
 
 builder.Services.AddHttpClient<PindahWebsite3.Services.OllamaChatService>();
 builder.Services.AddScoped<PindahWebsite3.Services.SalesAgentService>();
@@ -134,8 +135,14 @@ app.Use(async (context, next) =>
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseDeveloperExceptionPage();
 
-app.UseStaticFiles();
+var staticFileContentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+staticFileContentTypes.Mappings[".bak"] = "application/octet-stream";
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = staticFileContentTypes
+});
 
 app.MapControllerRoute(
     name: "areas",

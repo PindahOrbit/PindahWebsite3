@@ -362,5 +362,7 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-# Large desktop installers (served from wwwroot/installers; copy from PindahBasaDesktopApp/installer/output)
+# Large desktop installers / branch packages (served from wwwroot/installers)
 wwwroot/installers/*.exe
+wwwroot/installers/*.zip
+wwwroot/installers/*.bak
