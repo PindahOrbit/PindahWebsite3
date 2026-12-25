@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Text;
 
@@ -8,35 +9,35 @@ public class ZimsecCatalogService : IZimsecCatalogService
     private readonly IWebHostEnvironment _env;
     private static readonly HashSet<string> ValidLevels = new(StringComparer.OrdinalIgnoreCase) { "o-level", "a-level" };
 
-    public ZimsecCatalogService(IWebHostEnvironment env) => _env = env;
+    private readonly PindahWebsite3.Data.ZimsecContext _db;
+
+    public ZimsecCatalogService(IWebHostEnvironment env, PindahWebsite3.Data.ZimsecContext db)
+    {
+        _env = env;
+        _db = db;
+    }
 
     public string LibraryRoot => Path.Combine(_env.WebRootPath, "zimsec");
 
+    /// <summary>Library tree from the indexed documents, so it is the same on any host (PDFs may not be on disk yet).</summary>
     public IReadOnlyList<ZimsecLevelNode> GetTreeFromDisk()
     {
-        var root = LibraryRoot;
-        if (!Directory.Exists(root)) return Array.Empty<ZimsecLevelNode>();
+        var groups = _db.Documents.AsNoTracking()
+            .GroupBy(d => new { d.Level, d.SubjectSlug })
+            .Select(g => new { g.Key.Level, g.Key.SubjectSlug, Count = g.Count() })
+            .ToList();
 
-        var levels = new List<ZimsecLevelNode>();
-        foreach (var levelDir in Directory.EnumerateDirectories(root).OrderBy(d => d))
-        {
-            var levelSlug = Path.GetFileName(levelDir);
-            if (!ValidLevels.Contains(levelSlug)) continue;
-
-            var subjects = new List<ZimsecSubjectNode>();
-            foreach (var subjectDir in Directory.EnumerateDirectories(levelDir).OrderBy(d => d))
-            {
-                var subjectSlug = Path.GetFileName(subjectDir);
-                var count = Directory.EnumerateFiles(subjectDir, "*.pdf", SearchOption.TopDirectoryOnly).Count();
-                if (count == 0) continue;
-                subjects.Add(new ZimsecSubjectNode(subjectSlug, FormatSubjectDisplay(subjectSlug), count));
-            }
-
-            if (subjects.Count > 0)
-                levels.Add(new ZimsecLevelNode(levelSlug, FormatLevelDisplay(levelSlug), subjects));
-        }
-
-        return levels;
+        return groups
+            .Where(g => ValidLevels.Contains(g.Level))
+            .GroupBy(g => g.Level.ToLowerInvariant())
+            .OrderBy(g => g.Key)
+            .Select(g => new ZimsecLevelNode(
+                g.Key,
+                FormatLevelDisplay(g.Key),
+                g.OrderBy(x => x.SubjectSlug)
+                    .Select(x => new ZimsecSubjectNode(x.SubjectSlug, FormatSubjectDisplay(x.SubjectSlug), x.Count))
+                    .ToList()))
+            .ToList();
     }
 
     public string FormatLevelDisplay(string slug) => slug.ToLowerInvariant() switch

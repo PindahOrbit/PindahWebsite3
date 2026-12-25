@@ -22,7 +22,7 @@ public class ArticlesController : Controller
         _featuredNews = featuredNews;
     }
 
-    public async Task<IActionResult> Index(string? status)
+    public async Task<IActionResult> Index(string? status, string? q)
     {
         var isAdmin = User.IsInRole(CmsConstants.RoleAdmin);
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -39,15 +39,51 @@ public class ArticlesController : Controller
             query = query.Where(n => n.Status == statusFilter);
         }
 
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            query = query.Where(n => n.Heading.Contains(term) || n.Slug.Contains(term));
+        }
+
         var articles = await query
             .OrderByDescending(n => n.DateModified ?? n.DateCreated)
             .ToListAsync();
 
         ViewBag.IsAdmin = isAdmin;
         ViewBag.StatusFilter = status;
+        ViewBag.Query = q;
         ViewBag.FeaturedCount = await _context.News.CountAsync(n => n.IsFeatured);
         ViewBag.MaxFeatured = CmsConstants.MaxFeaturedSlots;
         return View(articles);
+    }
+
+    /// <summary>Queued posts in publish order, plus the latest published, as a simple content calendar.</summary>
+    public async Task<IActionResult> Calendar()
+    {
+        var upcoming = await _context.News.AsNoTracking()
+            .Where(n => n.Status == NewsStatus.Draft && n.ScheduledAt != null)
+            .OrderBy(n => n.ScheduledAt)
+            .ToListAsync();
+        var recent = await _context.News.AsNoTracking()
+            .Where(n => n.Status == NewsStatus.Published)
+            .OrderByDescending(n => n.DatePublished ?? n.DateCreated)
+            .Take(14)
+            .ToListAsync();
+        ViewBag.Recent = recent;
+        return View(upcoming);
+    }
+
+    /// <summary>Queued time is entered in Harare time (CAT, UTC+2, no daylight saving) and stored as UTC.</summary>
+    private static void ApplySchedule(News article, NewsSaveModel model)
+    {
+        if (model.Status == NewsStatus.Draft && model.ScheduledAtLocal is DateTime local)
+        {
+            article.ScheduledAt = DateTime.SpecifyKind(local, DateTimeKind.Unspecified).AddHours(-2);
+        }
+        else
+        {
+            article.ScheduledAt = null;
+        }
     }
 
     [HttpGet]
@@ -80,7 +116,9 @@ public class ArticlesController : Controller
             CoverImageUrl = article.CoverImageUrl,
             Slug = article.Slug,
             Status = article.Status,
-            IsFeatured = article.IsFeatured
+            IsFeatured = article.IsFeatured,
+            SocialText = article.SocialText,
+            ScheduledAtLocal = article.ScheduledAt?.AddHours(2)
         });
     }
 
@@ -125,7 +163,9 @@ public class ArticlesController : Controller
             article.Content = model.Content.Trim();
             article.CoverImageUrl = model.CoverImageUrl.Trim();
             article.DateModified = DateTime.UtcNow;
+            article.SocialText = string.IsNullOrWhiteSpace(model.SocialText) ? null : model.SocialText.Trim();
             ApplyStatus(article, model.Status);
+            ApplySchedule(article, model);
             await ApplySlugAsync(article, model.Slug, model.Heading, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
@@ -138,9 +178,11 @@ public class ArticlesController : Controller
                 CoverImageUrl = model.CoverImageUrl.Trim(),
                 AuthorId = userId,
                 DateCreated = DateTime.UtcNow,
-                DateModified = DateTime.UtcNow
+                DateModified = DateTime.UtcNow,
+                SocialText = string.IsNullOrWhiteSpace(model.SocialText) ? null : model.SocialText.Trim()
             };
             ApplyStatus(article, model.Status);
+            ApplySchedule(article, model);
             await ApplySlugAsync(article, model.Slug, model.Heading, cancellationToken);
             _context.News.Add(article);
             await _context.SaveChangesAsync(cancellationToken);

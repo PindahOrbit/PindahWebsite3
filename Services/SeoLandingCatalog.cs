@@ -12,6 +12,27 @@ public static class SeoLandingCatalog
   public static bool TryGet(string slug, out SeoLandingPage page) =>
       Pages.TryGetValue(slug, out page!);
 
+  private const string BasaRxBase = "https://basarx.com";
+
+  /// <summary>
+  /// Healthcare and pharmacy topics are owned by basarx.com. These legacy pindah.org slugs
+  /// 301 there so the two domains do not compete with duplicate content.
+  /// </summary>
+  private static readonly Dictionary<string, string> Redirects = new(StringComparer.OrdinalIgnoreCase)
+  {
+    ["healthcare-software-zimbabwe"] = $"{BasaRxBase}/healthcare-software",
+    ["health-software-zimbabwe"] = $"{BasaRxBase}/health-software",
+    ["ehr-software-zimbabwe"] = $"{BasaRxBase}/ehr-software",
+    ["clinic-management-software-zimbabwe"] = $"{BasaRxBase}/clinic-management-software",
+    ["pharmacy-software-zimbabwe"] = $"{BasaRxBase}/pharmacy-software-zimbabwe",
+    ["medical-software-zimbabwe"] = $"{BasaRxBase}/medical-software",
+    ["pharmacy-management-software-zimbabwe"] = $"{BasaRxBase}/pharmacy-management-software",
+    ["medical-aid-claims-switching-zimbabwe"] = $"{BasaRxBase}/medical-aid-claims-switching-zimbabwe"
+  };
+
+  public static bool TryGetRedirect(string slug, out string url) =>
+      Redirects.TryGetValue(slug, out url!);
+
   public static SeoLandingPage Get(string slug) =>
       Pages.TryGetValue(slug, out var page) ? page : throw new KeyNotFoundException(slug);
 
@@ -193,134 +214,6 @@ public static class SeoLandingCatalog
         "Pharmacy stock linked to dispensing",
         "Medical aid verification",
         "Daily cash and claims reporting");
-
-    yield return Page(
-        "healthcare-software-zimbabwe",
-        "Healthcare Software Zimbabwe | Pharmacy, EHR & HMS | Pindah",
-        "Healthcare software for Zimbabwe from Pindah. BasaRx unifies pharmacy management, electronic health records, hospital workflows, and medical aid on one ERP.",
-        "healthcare software Zimbabwe, health software Zimbabwe, medical software Zimbabwe, healthcare ERP Zimbabwe, BasaRx, Pindah healthcare",
-        "Healthcare Software Zimbabwe",
-        "BasaRx · Pindah Health",
-        "Pindah healthcare software is BasaRx — pharmacy, EHR, claims, and hospital operations on the same patient and ledger. Built in Harare for Zimbabwean facilities and offered across Southern Africa.",
-        "https://basarx.com/healthcare-software",
-        "Open BasaRx healthcare",
-        "Pharmacy dispensing and FEFO stock",
-        "Electronic health records and e-prescribing",
-        "Hospital wards, labs, and theatre",
-        "Medical aid claims and remittances",
-        "One Pindah vendor for ERP and health");
-
-    yield return Page(
-        "health-software-zimbabwe",
-        "Health Software Zimbabwe | Digital Health & Pharmacy | Pindah",
-        "Health software for Zimbabwe pharmacies and clinics. BasaRx by Pindah combines patient records, dispensing, stock, and medical aid on one platform.",
-        "health software Zimbabwe, digital health Zimbabwe, health management software Zimbabwe, BasaRx, Pindah",
-        "Health Software Zimbabwe",
-        "Digital health · BasaRx",
-        "Health software that actually dispenses: BasaRx keeps the chart and the pharmacy on Pindah's ERP so Zimbabwe clinics are not syncing two vendors.",
-        "https://basarx.com/health-software",
-        "Open health software",
-        "Shared patient at till and consulting room",
-        "Allergy-aware dispensing",
-        "ICD-10 / CPT on the same record as the Rx",
-        "Cloud hosted by Pindah",
-        "Harare implementation and support");
-
-    yield return Page(
-        "ehr-software-zimbabwe",
-        "EHR Software Zimbabwe | Electronic Health Records | Pindah BasaRx",
-        "EHR software for Zimbabwe clinics and hospitals. BasaRx electronic health records include SOAP, labs, wards, theatre, teleconsult, and e-prescribing into the pharmacy.",
-        "EHR software Zimbabwe, EMR software Zimbabwe, electronic health records Zimbabwe, clinic EMR Zimbabwe, BasaRx, Pindah",
-        "EHR Software Zimbabwe",
-        "Electronic health records · BasaRx",
-        "Pindah EHR is BasaRx — a clinical chart whose prescriptions fill the same medicine catalogue as the retail or hospital dispensary.",
-        "https://basarx.com/ehr-software",
-        "Open BasaRx EHR",
-        "SOAP encounters and vitals",
-        "Appointments and doctor queues",
-        "Laboratory and inpatient HMS",
-        "E-prescribing into BasaRx dispensing",
-        "Billing on the Pindah ledger");
-
-    yield return Page(
-        "clinic-management-software-zimbabwe",
-        "Clinic Management Software Zimbabwe | OPD & Dispensing | Pindah",
-        "Clinic management software for Zimbabwe. BasaRx by Pindah runs queues, SOAP consultations, e-prescribing, same-day dispensing, and medical aid billing.",
-        "clinic management software Zimbabwe, clinic software Zimbabwe, OPD software Harare, medical practice software Zimbabwe, BasaRx, Pindah",
-        "Clinic Management Software Zimbabwe",
-        "Private clinics · Specialist OPD",
-        "Pindah clinic software is BasaRx: reception, clinician, and dispenser share one patient search and one bill.",
-        "https://basarx.com/clinic-management-software",
-        "Open clinic software",
-        "Registration shared with pharmacy and CRM",
-        "SOAP notes and e-prescriptions",
-        "Same-day in-house dispensing",
-        "Medical aid on the patient profile",
-        "Grow into hospital HMS without a migration");
-
-    yield return Page(
-        "pharmacy-software-zimbabwe",
-        "Pharmacy Software Zimbabwe | Dispensary System | BasaRx by Pindah",
-        "Pharmacy software for Zimbabwe from Pindah. BasaRx runs dispensing, verification, FEFO inventory, refills, and medical aid for Harare and nationwide pharmacies.",
-        "pharmacy software Zimbabwe, best pharmacy software Zimbabwe, dispensary software Harare, pharmacy POS Zimbabwe, BasaRx, Pindah",
-        "Pharmacy Software Zimbabwe",
-        "BasaRx · Retail, clinic, hospital",
-        "Zimbabwe pharmacy software with USD/ZiG tills, medical aid, FEFO batches, and permanent RX- numbers — built by Pindah in Harare.",
-        "https://basarx.com/pharmacy-software-zimbabwe",
-        "Open BasaRx pharmacy",
-        "Quick Dispense and pharmacist verification",
-        "FEFO stock and expiry alerts",
-        "Refill queues and SMS reminders",
-        "MDPCZ and MCAZ lookups",
-        "Claims and POS on one ledger");
-
-    yield return Page(
-        "medical-software-zimbabwe",
-        "Medical Software Zimbabwe | Practice, Pharmacy & Claims | Pindah",
-        "Medical software for Zimbabwe from Pindah. BasaRx covers prescribing, dispensing, EHR, inventory, and medical aid claims for practices, pharmacies, and hospitals.",
-        "medical software Zimbabwe, medical practice software Zimbabwe, healthcare IT Zimbabwe, BasaRx, Pindah",
-        "Medical Software Zimbabwe",
-        "Prescribing · Dispensing · Claims",
-        "Pindah medical software is BasaRx: regulated script numbers, allergy-aware profiles, FEFO stock, and claims on the same invoice as cash sales.",
-        "https://basarx.com/medical-software",
-        "Open BasaRx medical software",
-        "Permanent RX- / Rx- numbers",
-        "Safety checks at the point of care",
-        "FEFO batch traceability",
-        "Scheme capture and remittances",
-        "Audit logs across clinical and finance");
-
-    yield return Page(
-        "pharmacy-management-software-zimbabwe",
-        "Pharmacy Management Software Zimbabwe | BasaRx by Pindah",
-        "BasaRx pharmacy management software for Zimbabwe. FEFO stock, expiry tracking, dispensing, refills, medical aid claims, EHR, and billing on one healthcare ERP.",
-        "pharmacy management software Zimbabwe, pharmacy software Zimbabwe, ERP for pharmacies Zimbabwe, clinic pharmacy software Harare, BasaRx, EHR Zimbabwe",
-        "Pharmacy Management Software Zimbabwe",
-        "BasaRx · Pharmacy & EHR ERP",
-        "Manage formulary, FEFO batches, expiry, dispensing, refills, and medical aid with BasaRx — pharmacy and electronic health records on Pindah's unified ERP.",
-        "https://basarx.com",
-        "Open BasaRx",
-        "FEFO batch and expiry management",
-        "Dispensing linked to patient EHR",
-        "Refills, labels, and pharmacist verification",
-        "Integrated billing and medical aid claims",
-        "One ERP for clinic, counter, and ledger");
-
-    yield return Page(
-        "medical-aid-claims-switching-zimbabwe",
-        "Medical Aid Claims Switch Zimbabwe | Pindah Gateway",
-        "Real-time medical aid claims switching for Zimbabwe's healthcare providers and funders. Verify eligibility, submit claims, and settle electronically.",
-        "medical aid claims switching Zimbabwe, healthcare claims gateway Zimbabwe, claims switching platform Africa, medical aid eligibility verification Zimbabwe, electronic claims processing Zimbabwe, Pindah Claims Gateway",
-        "Medical Aid Claims Switching Zimbabwe",
-        "Pindah Claims Gateway",
-        "A neutral switch connecting healthcare providers and medical aid societies for real-time eligibility checks, electronic claims, and settlement — without replacing systems you already run.",
-        "https://basarx.com/claims-processing-gateway",
-        "Open Claims Gateway",
-        "Real-time eligibility verification",
-        "Electronic claim routing to funders",
-        "Faster settlement decisions",
-        "Works with existing provider systems",
-        "Built for Zimbabwe USD/ZiG workflows");
 
     yield return Page(
         "pos-system-zimbabwe",

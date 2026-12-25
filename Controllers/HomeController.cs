@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PindahWebsite3.Data;
 using PindahWebsite3.Models;
 using PindahWebsite3.Services;
 
@@ -9,9 +11,14 @@ public class HomeController : Controller
 {
     private readonly FeaturedNewsService _featuredNews;
 
-    public HomeController(FeaturedNewsService featuredNews)
+    private readonly PindahWebsite3Context _context;
+    private readonly ILogger<HomeController> _logger;
+
+    public HomeController(FeaturedNewsService featuredNews, PindahWebsite3Context context, ILogger<HomeController> logger)
     {
         _featuredNews = featuredNews;
+        _context = context;
+        _logger = logger;
     }
 
     public async Task<IActionResult> Index()
@@ -19,10 +26,45 @@ public class HomeController : Controller
         var model = new HomeIndexViewModel
         {
             FeaturedNews = await _featuredNews.GetLandingFeaturedAsync(),
-            Modules = GetModuleCards()
+            Modules = GetModuleCards(),
+            Customers = await LoadCustomersAsync(),
+            IsChristmas = await IsChristmasAsync()
         };
 
         return View(model);
+    }
+
+    private async Task<List<CustomerStory>> LoadCustomersAsync()
+    {
+        try
+        {
+            return await _context.CustomerStories.AsNoTracking()
+                .Where(c => c.IsPublished)
+                .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            // The logo strip is decoration: never take the landing page down with it.
+            _logger.LogWarning(ex, "Could not load customer stories for the landing page.");
+            return new List<CustomerStory>();
+        }
+    }
+
+    /// <summary>The Christmas landing page follows the website's Christmas pop-up, so both end together.</summary>
+    private async Task<bool> IsChristmasAsync()
+    {
+        try
+        {
+            return await _context.SystemPopups.AsNoTracking()
+                .Where(SystemPopup.LiveFor("website", DateTime.UtcNow))
+                .AnyAsync(p => p.Theme == "christmas");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not check the Christmas theme for the landing page.");
+            return false;
+        }
     }
 
     private static List<ModuleCardViewModel> GetModuleCards() =>
@@ -130,7 +172,6 @@ public class HomeController : Controller
     ];
 
     [Route("/privacy")]
-    [Route("/home/privacy")]
     public IActionResult Privacy()
     {
         return View();

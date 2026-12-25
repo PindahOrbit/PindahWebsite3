@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using PindahWebsite3.Areas.Identity.Data;
 using PindahWebsite3.Models;
 using System;
-using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
  
@@ -30,7 +29,9 @@ namespace PindahWebsite3.Data
             }
 
             await SeedDownloadsAsync(context);
-            await SeedNewsAsync(context, adminUserId);
+            await SeedCustomerStoriesAsync(context);
+            await CustomerStorySchema.EnsureReaderRoleAsync(context, configuration);
+            await SeedNewsAsync(context, adminUserId, configuration.GetValue("Seed:SampleArticles", false));
 
             if (!context.ZimsecCategories.Any())
             {
@@ -74,15 +75,6 @@ namespace PindahWebsite3.Data
             if (!await roleManager.RoleExistsAsync("Contributor"))
             {
                 await roleManager.CreateAsync(new IdentityRole("Contributor"));
-            }
-
-            try
-            {
-                await context.Database.ExecuteSqlRawAsync("ALTER TABLE ZimsecDocuments ADD COLUMN UploadedByUserId TEXT NULL;");
-            }
-            catch
-            {
-                // Column likely already exists.
             }
 
             var adminEmail = configuration["Admin:Email"];
@@ -175,98 +167,44 @@ namespace PindahWebsite3.Data
 
         private static async Task EnsureDatabaseSchemaAsync(PindahWebsite3Context context)
         {
-            var appliedMigrations = await context.Database.GetAppliedMigrationsAsync();
-            var hasMigrationHistory = appliedMigrations.Any();
-            var hasLegacyTables = await TableExistsAsync(context, "ZimsecCategories");
-
-            if (hasMigrationHistory || !hasLegacyTables)
-            {
-                await context.Database.MigrateAsync();
-            }
-
-            if (!await TableExistsAsync(context, "News"))
-            {
-                await context.Database.ExecuteSqlRawAsync("""
-                    CREATE TABLE IF NOT EXISTS "News" (
-                        "Id" INTEGER NOT NULL CONSTRAINT "PK_News" PRIMARY KEY AUTOINCREMENT,
-                        "Heading" TEXT NOT NULL,
-                        "Content" TEXT NOT NULL,
-                        "Slug" TEXT NOT NULL,
-                        "DateCreated" TEXT NOT NULL,
-                        "DatePublished" TEXT NULL,
-                        "DateModified" TEXT NULL,
-                        "CoverImageUrl" TEXT NOT NULL,
-                        "Status" INTEGER NOT NULL DEFAULT 1,
-                        "IsFeatured" INTEGER NOT NULL DEFAULT 0,
-                        "FeaturedRank" INTEGER NULL,
-                        "AuthorId" TEXT NULL,
-                        CONSTRAINT "FK_News_AspNetUsers_AuthorId" FOREIGN KEY ("AuthorId") REFERENCES "AspNetUsers" ("Id") ON DELETE SET NULL
-                    );
-                    """);
-            }
-            else
-            {
-                await TryAddColumnAsync(context, "News", "DatePublished", "TEXT NULL");
-                await TryAddColumnAsync(context, "News", "DateModified", "TEXT NULL");
-                await TryAddColumnAsync(context, "News", "Status", "INTEGER NOT NULL DEFAULT 1");
-                await TryAddColumnAsync(context, "News", "IsFeatured", "INTEGER NOT NULL DEFAULT 0");
-                await TryAddColumnAsync(context, "News", "FeaturedRank", "INTEGER NULL");
-                await TryAddColumnAsync(context, "News", "AuthorId", "TEXT NULL");
-            }
-
-            if (!await TableExistsAsync(context, "Downloads"))
-            {
-                await context.Database.ExecuteSqlRawAsync("""
-                    CREATE TABLE IF NOT EXISTS "Downloads" (
-                        "Id" INTEGER NOT NULL CONSTRAINT "PK_Downloads" PRIMARY KEY AUTOINCREMENT,
-                        "Title" TEXT NOT NULL,
-                        "Description" TEXT NOT NULL,
-                        "FileUrl" TEXT NOT NULL,
-                        "FileType" TEXT NOT NULL,
-                        "Platform" TEXT NOT NULL,
-                        "IsPublished" INTEGER NOT NULL,
-                        "SortOrder" INTEGER NOT NULL,
-                        "DateAdded" TEXT NOT NULL
-                    );
-                    """);
-            }
-
-            if (!await TableExistsAsync(context, "VideoGuides"))
-            {
-                await context.Database.ExecuteSqlRawAsync("""
-                    CREATE TABLE IF NOT EXISTS "VideoGuides" (
-                        "Id" INTEGER NOT NULL CONSTRAINT "PK_VideoGuides" PRIMARY KEY AUTOINCREMENT,
-                        "Title" TEXT NOT NULL,
-                        "Description" TEXT NOT NULL,
-                        "YouTubeUrl" TEXT NOT NULL,
-                        "Category" TEXT NOT NULL,
-                        "IsPublished" INTEGER NOT NULL,
-                        "SortOrder" INTEGER NOT NULL,
-                        "DateAdded" TEXT NOT NULL
-                    );
-                    """);
-            }
+            // Postgres (Supabase): build the schema from the model, then add columns/tables introduced later.
+            await DatabaseConfig.EnsurePostgresSchemaAsync(context);
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE pindah.\"News\" ADD COLUMN IF NOT EXISTS \"ScheduledAt\" timestamp without time zone NULL");
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE pindah.\"News\" ADD COLUMN IF NOT EXISTS \"SocialText\" character varying(1000) NULL");
+            await context.Database.ExecuteSqlRawAsync("ALTER TABLE pindah.\"News\" ADD COLUMN IF NOT EXISTS \"SocialPostedAt\" timestamp without time zone NULL");
+            await context.Database.ExecuteSqlRawAsync(CustomerStorySchema.CreateTableSql);
+            await context.Database.ExecuteSqlRawAsync(SystemPopupSchema.CreateTableSql);
         }
 
-        private static async Task TryAddColumnAsync(PindahWebsite3Context context, string table, string column, string definition)
-        {
-            try
-            {
-#pragma warning disable EF1002
-                await context.Database.ExecuteSqlRawAsync(
-                    $"ALTER TABLE \"{table}\" ADD COLUMN \"{column}\" {definition};");
-#pragma warning restore EF1002
-            }
-            catch
-            {
-                // Column already exists.
-            }
-        }
+        private static Task SeedCustomerStoriesAsync(PindahWebsite3Context context) =>
+            CustomerStorySeed.ApplyAsync(context);
 
         private static async Task SeedDownloadsAsync(PindahWebsite3Context context)
         {
             var seeds = new[]
             {
+                new Download
+                {
+                    Title = "Pindah Branch Installer (latest)",
+                    Description = "Windows installer for a Pindah branch (local API, UI and sync). Always the newest release.",
+                    FileUrl = "https://api-basa.pindah.org/desktop-updates/PindahBranch-Setup.exe",
+                    FileType = "EXE",
+                    Platform = "Windows",
+                    IsPublished = true,
+                    SortOrder = -2,
+                    DateAdded = DateTime.UtcNow
+                },
+                new Download
+                {
+                    Title = "PindahPrint (till printing agent)",
+                    Description = "Windows agent that prints receipts and opens cash drawers from the browser.",
+                    FileUrl = "https://api-basa.pindah.org/desktop-updates/PindahPrint.zip",
+                    FileType = "ZIP",
+                    Platform = "Windows",
+                    IsPublished = true,
+                    SortOrder = -1,
+                    DateAdded = DateTime.UtcNow
+                },
                 new Download
                 {
                     Title = "Pindah Mobile App (Android)",
@@ -326,7 +264,7 @@ namespace PindahWebsite3.Data
             await context.SaveChangesAsync();
         }
 
-        private static async Task SeedNewsAsync(PindahWebsite3Context context, string? adminUserId)
+        private static async Task SeedNewsAsync(PindahWebsite3Context context, string? adminUserId, bool seedSampleArticles)
         {
             // Backfill CMS fields on legacy rows.
             var legacy = await context.News
@@ -371,6 +309,12 @@ namespace PindahWebsite3.Data
                 {
                     await context.SaveChangesAsync();
                 }
+            }
+
+            // Sample articles are opt-in (Seed:SampleArticles=true) so editors can delete them without them coming back.
+            if (!seedSampleArticles)
+            {
+                return;
             }
 
             var articles = GetSeoSeedArticles(adminUserId);
@@ -574,25 +518,6 @@ namespace PindahWebsite3.Data
             }
 
             return articles;
-        }
-
-        private static async Task<bool> TableExistsAsync(PindahWebsite3Context context, string tableName)
-        {
-            var connection = context.Database.GetDbConnection();
-            if (connection.State != ConnectionState.Open)
-            {
-                await connection.OpenAsync();
-            }
-
-            await using var command = connection.CreateCommand();
-            command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = $name;";
-            var parameter = command.CreateParameter();
-            parameter.ParameterName = "$name";
-            parameter.Value = tableName;
-            command.Parameters.Add(parameter);
-
-            var result = await command.ExecuteScalarAsync();
-            return Convert.ToInt32(result) > 0;
         }
     }
 }

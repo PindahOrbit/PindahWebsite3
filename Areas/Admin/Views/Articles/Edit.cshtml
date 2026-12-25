@@ -8,63 +8,81 @@
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
 }
 
-<nav aria-label="breadcrumb" class="mb-2">
-    <ol class="breadcrumb small mb-0">
-        <li class="breadcrumb-item"><a asp-action="Index">Articles</a></li>
-        <li class="breadcrumb-item active">@(Model.Id.HasValue ? "Edit" : "Create")</li>
-    </ol>
-</nav>
-
-<h1 class="h3 mb-3">@ViewData["Title"]</h1>
-<p class="text-muted small">Author is set automatically from your signed-in account — you do not need to enter it.</p>
+<div class="page-head">
+    <div>
+        <nav aria-label="breadcrumb" class="small mb-2"><a asp-action="Index">Articles</a> / @(Model.Id.HasValue ? "Edit" : "Create")</nav>
+        <h1>@ViewData["Title"]</h1>
+        <p>The author is set from your signed-in account.</p>
+    </div>
+</div>
 
 <form asp-action="Save" method="post" id="article-form">
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="Id" />
 
-    <div class="mb-3">
-        <label asp-for="Heading" class="form-label fw-semibold"></label>
-        <input asp-for="Heading" class="form-control" maxlength="300" required />
-        <span asp-validation-for="Heading" class="text-danger small"></span>
-    </div>
-
-    <div class="mb-3">
-        <label class="form-label fw-semibold">Content</label>
-        <div id="content-editor" class="bg-white" style="min-height: 280px;"></div>
-        <input type="hidden" asp-for="Content" id="content" />
-        <span asp-validation-for="Content" class="text-danger small"></span>
-    </div>
-
-    <div class="row g-3 mb-3">
-        <div class="col-md-6">
-            <label asp-for="Slug" class="form-label fw-semibold">URL slug</label>
-            <input asp-for="Slug" class="form-control" maxlength="400" placeholder="Auto from heading if blank" />
-        </div>
-        <div class="col-md-6">
-            <label asp-for="CoverImageUrl" class="form-label fw-semibold">Cover image URL</label>
-            <input asp-for="CoverImageUrl" class="form-control" maxlength="500" required />
-        </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <label asp-for="Status" class="form-label fw-semibold"></label>
-            <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<NewsStatus>()"></select>
-        </div>
-        @if (isAdmin)
-        {
-            <div class="col-md-4 d-flex align-items-end">
-                <div class="form-check">
-                    <input asp-for="IsFeatured" class="form-check-input" />
-                    <label asp-for="IsFeatured" class="form-check-label">Feature on landing (max @CmsConstants.MaxFeaturedSlots)</label>
-                </div>
+    <div class="editor-grid">
+        <div>
+            <div class="mb-3">
+                <label asp-for="Heading" class="form-label visually-hidden"></label>
+                <input asp-for="Heading" id="heading" class="form-control editor-title" maxlength="300" placeholder="Headline" required />
+                <span asp-validation-for="Heading" class="text-danger small"></span>
             </div>
-        }
-    </div>
+            <div class="mb-2">
+                <div id="content-editor" class="bg-white"></div>
+                <input type="hidden" asp-for="Content" id="content" />
+                <span asp-validation-for="Content" class="text-danger small"></span>
+            </div>
+            <div class="sticky-actions">
+                <button type="submit" class="btn btn-primary">Save article</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+            </div>
+        </div>
 
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Save</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        <aside>
+            <div class="side-card">
+                <h2>Publish</h2>
+                <label asp-for="Status" class="form-label small fw-semibold"></label>
+                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<NewsStatus>()"></select>
+                @if (isAdmin)
+                {
+                    <div class="form-check mt-3">
+                        <input asp-for="IsFeatured" class="form-check-input" />
+                        <label asp-for="IsFeatured" class="form-check-label small">Feature on the home page (max @CmsConstants.MaxFeaturedSlots)</label>
+                    </div>
+                }
+            </div>
+
+            <div class="side-card">
+                <h2>Schedule</h2>
+                <label asp-for="ScheduledAtLocal" class="form-label small fw-semibold">Publish at (Harare time)</label>
+                <input asp-for="ScheduledAtLocal" type="datetime-local" class="form-control" />
+                <p class="small text-muted mt-2 mb-0">Set the status to <b>Draft</b> and pick a time: the site publishes it automatically, then sends it to social. Leave empty to save without scheduling.</p>
+            </div>
+
+            <div class="side-card">
+                <h2>Social text</h2>
+                <textarea asp-for="SocialText" class="form-control" rows="5" maxlength="1000" placeholder="Short, engaging text for LinkedIn, Facebook and Instagram. Falls back to a summary if empty."></textarea>
+            </div>
+
+            <div class="side-card">
+                <h2>URL &amp; cover</h2>
+                <label asp-for="Slug" class="form-label small fw-semibold">URL slug</label>
+                <input asp-for="Slug" id="slug" class="form-control" maxlength="400" placeholder="Auto from headline if blank" />
+                <label asp-for="CoverImageUrl" class="form-label small fw-semibold mt-3">Cover image URL</label>
+                <input asp-for="CoverImageUrl" id="cover" class="form-control" maxlength="500" required placeholder="https://…" />
+                <img id="cover-preview" class="cover-preview" alt="Cover preview" />
+            </div>
+
+            <div class="side-card">
+                <h2>Search preview</h2>
+                <div class="serp" aria-live="polite">
+                    <div class="u" id="serp-url">pindah.org/news/details/…</div>
+                    <div class="t" id="serp-title">Headline appears here</div>
+                    <div class="d" id="serp-desc">The first lines of your article are used as the search description.</div>
+                </div>
+                <p class="small text-muted mt-2 mb-0">Keep headlines under about 60 characters.</p>
+            </div>
+        </aside>
     </div>
 </form>
 
@@ -73,14 +91,33 @@
     <script>
         const quill = new Quill('#content-editor', {
             theme: 'snow',
-            modules: { toolbar: [[{ header: [1, 2, 3, false] }], ['bold', 'italic', 'underline', 'link'], [{ list: 'ordered' }, { list: 'bullet' }], ['clean']] }
+            placeholder: 'Write the article…',
+            modules: { toolbar: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline', 'link', 'blockquote'], [{ list: 'ordered' }, { list: 'bullet' }], ['image'], ['clean']] }
         });
-        const initial = document.getElementById('content').value || '';
-        if (initial) {
-            quill.root.innerHTML = initial;
+        const content = document.getElementById('content');
+        if (content.value) { quill.root.innerHTML = content.value; }
+
+        const heading = document.getElementById('heading');
+        const slug = document.getElementById('slug');
+        const cover = document.getElementById('cover');
+        const preview = document.getElementById('cover-preview');
+
+        const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        function refresh() {
+            const title = heading.value.trim() || 'Headline appears here';
+            const path = slug.value.trim() || slugify(heading.value) || '…';
+            document.getElementById('serp-title').textContent = title.length > 62 ? title.slice(0, 60) + '…' : title;
+            document.getElementById('serp-url').textContent = 'pindah.org/news/details/' + path;
+            const text = quill.getText().replace(/\s+/g, ' ').trim();
+            document.getElementById('serp-desc').textContent = text ? (text.length > 155 ? text.slice(0, 152) + '…' : text) : 'The first lines of your article are used as the search description.';
+            if (cover.value.trim()) { preview.src = cover.value.trim(); preview.style.display = 'block'; } else { preview.style.display = 'none'; }
         }
+        [heading, slug, cover].forEach(el => el.addEventListener('input', refresh));
+        quill.on('text-change', refresh);
+        refresh();
+
         document.getElementById('article-form').addEventListener('submit', function () {
-            document.getElementById('content').value = quill.root.innerHTML;
+            content.value = quill.root.innerHTML;
         });
     </script>
 }

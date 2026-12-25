@@ -366,3 +366,8 @@ FodyWeavers.xsd
 wwwroot/installers/*.exe
 wwwroot/installers/*.zip
 wwwroot/installers/*.bak
+# Local secrets (never commit). Copy appsettings.Secrets.example.json to create.
+appsettings.Secrets.json
+
+# Local database backups (contain user data)
+backups/

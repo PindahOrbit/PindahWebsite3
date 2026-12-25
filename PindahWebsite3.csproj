@@ -14,11 +14,26 @@
     <Content Update="wwwroot\installers\**\*.bak" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
+  <!-- Secrets stay on the server; they are never published or committed. -->
+  <ItemGroup>
+    <Content Update="wwwroot\zimsec\**\*.pdf" CopyToPublishDirectory="Never" />
+    <Content Update="appsettings.Secrets.json" CopyToPublishDirectory="Never" />
+    <Content Update="backups\**" CopyToPublishDirectory="Never" />
+    <Content Update="appsettings.Secrets.example.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <!-- Operator tools live in tools/ and are separate projects: keep them out of the website build and publish. -->
+  <ItemGroup>
+    <Compile Remove="tools\**" />
+    <Content Remove="tools\**" />
+    <EmbeddedResource Remove="tools\**" />
+    <None Remove="tools\**" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Markdig" Version="1.3.2" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.28" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="8.0.28" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.28" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.28">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -27,6 +42,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
     <PackageReference Include="PdfPig" Version="0.1.14" />
     <PackageReference Include="Quartz" Version="3.14.0" />
     <PackageReference Include="Quartz.Extensions.Hosting" Version="3.14.0" />

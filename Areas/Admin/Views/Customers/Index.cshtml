@@ -1,0 +1,65 @@
+@model List<CustomerStory>
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Customers</h1>
+        <p class="text-muted mb-0">Logos and stories shown on pindah.org. Health customers are also shown on basarx.com.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Add customer</a>
+</div>
+
+<div class="table-responsive bg-white border rounded">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width:90px">Logo</th>
+                <th>Customer</th>
+                <th>Category</th>
+                <th>BasaRx</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.LogoUrl))
+                    {
+                        <img src="@item.LogoUrl" alt="" style="max-width:72px;max-height:44px;mix-blend-mode:multiply" />
+                    }
+                    else
+                    {
+                        <span class="small text-muted">No logo</span>
+                    }
+                </td>
+                <td>
+                    <div class="fw-semibold">@item.Name</div>
+                    <div class="small text-muted">@item.Locations</div>
+                </td>
+                <td>@item.Category</td>
+                <td>@(item.IsHealth ? "Shown" : "-")</td>
+                <td>
+                    @(item.IsPublished ? "Published" : "Draft")
+                    @if (string.IsNullOrWhiteSpace(item.Story))
+                    {
+                        <div class="small text-muted">No story yet</div>
+                    }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Remove this customer?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

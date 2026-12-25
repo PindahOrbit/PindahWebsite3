@@ -1,3 +1,4 @@
+param([string]$StagingPath)
 $ErrorActionPreference = 'Stop'
 
 Import-Module WebAdministration
@@ -8,6 +9,7 @@ $staging = 'C:\Applications\pindah-publish-staging-clean'
 if (-not (Test-Path $staging)) {
     $staging = 'C:\Applications\pindah-publish-staging'
 }
+if ($StagingPath) { $staging = $StagingPath }
 
 # Fallback if site uses a differently named pool
 $site = Get-Item 'IIS:\Sites\pindah-website' -ErrorAction SilentlyContinue
@@ -50,9 +52,21 @@ Get-ChildItem (Join-Path $target '*.dll') -ErrorAction SilentlyContinue |
     }
 
 Write-Host 'Copying published files...'
-robocopy $staging $target /E /XD logs /XF PindahWebsite3.db PindahWebsite3.db-shm PindahWebsite3.db-wal /R:2 /W:2 | Out-Host
+robocopy $staging $target /E /XD logs /R:2 /W:2 | Out-Host
 if ($LASTEXITCODE -gt 7) {
     throw "Robocopy failed with exit code $LASTEXITCODE"
+}
+
+# Secrets are not published. Keep appsettings.Secrets.json beside the app on the server.
+$secretsTarget = Join-Path $target 'appsettings.Secrets.json'
+$secretsLocal = Join-Path $PSScriptRoot 'appsettings.Secrets.json'
+if (-not (Test-Path $secretsTarget)) {
+    if (Test-Path $secretsLocal) {
+        Write-Host 'Installing appsettings.Secrets.json from the local repo copy...'
+        Copy-Item $secretsLocal $secretsTarget
+    } else {
+        Write-Warning 'appsettings.Secrets.json missing at target: sales chat and news generation need Ollama__ApiKey, and the admin seed needs Admin__Password. Create it from appsettings.Secrets.example.json.'
+    }
 }
 
 $webConfig = @'

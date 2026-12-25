@@ -1,0 +1,54 @@
+@model List<News>
+@{
+    ViewData["Title"] = "Content calendar";
+    var recent = ViewBag.Recent as List<News> ?? new List<News>();
+    // Harare time is UTC+2 all year.
+    string Cat(DateTime? utc) => utc.HasValue ? utc.Value.AddHours(2).ToString("ddd d MMM, HH:mm") : "—";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Content calendar</h1>
+        <p>Queued posts publish automatically at the time shown (Harare time), then go out to social.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> New article</a>
+</div>
+
+<h2 class="h5 mb-3 admin-wrap">Upcoming (@Model.Count)</h2>
+<div class="table-responsive admin-wrap mb-4">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Publishes</th><th>Article</th><th>Social text</th><th></th></tr></thead>
+        <tbody>
+        @if (!Model.Any())
+        {
+            <tr><td colspan="4" class="text-muted p-4">Nothing queued. Add a post, set a status of Draft and choose a publish time.</td></tr>
+        }
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td class="text-nowrap fw-semibold">@Cat(a.ScheduledAt)</td>
+                <td><div class="fw-semibold text-dark">@a.Heading</div><div class="small text-muted">/@a.Slug</div></td>
+                <td class="small text-muted">@(string.IsNullOrWhiteSpace(a.SocialText) ? "Auto summary" : (a.SocialText.Length > 90 ? a.SocialText[..90] + "…" : a.SocialText))</td>
+                <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@a.Id">Edit</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mb-3 admin-wrap">Recently published</h2>
+<div class="table-responsive admin-wrap">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>Published</th><th>Article</th><th>Social</th></tr></thead>
+        <tbody>
+        @foreach (var a in recent)
+        {
+            <tr>
+                <td class="text-nowrap">@Cat(a.DatePublished)</td>
+                <td><a asp-area="" asp-controller="News" asp-action="Details" asp-route-slug="@a.Slug" target="_blank" rel="noopener">@a.Heading</a></td>
+                <td>@if (a.SocialPostedAt.HasValue) { <span class="pill pill--ok">Sent @Cat(a.SocialPostedAt)</span> } else { <span class="pill">Not sent</span> }</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

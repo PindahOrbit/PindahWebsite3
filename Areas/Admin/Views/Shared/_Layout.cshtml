@@ -1,58 +1,64 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => ctrl == name ? "active" : "";
+    bool isAdmin = User.IsInRole(CmsConstants.RoleAdmin);
+}
 <!DOCTYPE html>
 <html lang="en-ZW">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>@(ViewData["Title"] ?? "CMS") | Pindah Admin</title>
+    <title>@(ViewData["Title"] ?? "CMS") | Pindah CMS</title>
     <link rel="icon" type="image/x-icon" href="https://storage.pindah.org/IMAGES/PindahBranding.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <style>
-        .admin-shell { min-height: 100vh; }
-        .admin-nav { width: 240px; }
-        .admin-nav .nav-link.active { background: rgba(13,110,253,.1); font-weight: 600; }
-        @@media (max-width: 767.98px) {
-            .admin-nav { width: 100%; }
-        }
-    </style>
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body class="bg-light">
-    <div class="admin-shell d-flex flex-column flex-md-row">
-        <aside class="admin-nav border-end bg-white p-3 flex-shrink-0">
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <img src="https://storage.pindah.org/IMAGES/pindah_logo_webp.webp" alt="" width="22" height="22" />
-                <strong>Pindah CMS</strong>
-            </div>
-            <nav class="nav flex-column gap-1">
-                <a class="nav-link rounded px-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : null)"
-                   asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-                <a class="nav-link rounded px-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Articles" ? "active" : null)"
-                   asp-area="Admin" asp-controller="Articles" asp-action="Index">Articles</a>
-                @if (User.IsInRole(CmsConstants.RoleAdmin))
+<body class="admin">
+    <div class="admin-shell">
+        <aside class="admin-side">
+            <a class="admin-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <b>Pindah<i>.</i></b><span>CMS</span>
+            </a>
+            <nav class="admin-nav" aria-label="CMS">
+                @if (isAdmin)
                 {
-                    <a class="nav-link rounded px-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "active" : null)"
-                       asp-area="Admin" asp-controller="Users" asp-action="Index">Users</a>
-                    <a class="nav-link rounded px-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Downloads" ? "active" : null)"
-                       asp-area="Admin" asp-controller="Downloads" asp-action="Index">Downloads</a>
-                    <a class="nav-link rounded px-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "VideoGuides" ? "active" : null)"
-                       asp-area="Admin" asp-controller="VideoGuides" asp-action="Index">Video Guides</a>
+                    <a class="@Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i> Dashboard</a>
                 }
-                <hr />
-                <a class="nav-link rounded px-2" asp-area="" asp-controller="Home" asp-action="Index">View site</a>
-                <a class="nav-link rounded px-2" asp-area="" asp-controller="News" asp-action="Generate">AI draft</a>
+                <h2>Content</h2>
+                <a class="@Active("Articles")" asp-area="Admin" asp-controller="Articles" asp-action="Index"><i class="bi bi-journal-text"></i> Articles</a>
+                <a class="@Active("Articles")" asp-area="Admin" asp-controller="Articles" asp-action="Calendar"><i class="bi bi-calendar3"></i> Calendar</a>
+                <a asp-area="" asp-controller="News" asp-action="Generate"><i class="bi bi-stars"></i> AI draft</a>
+                @if (isAdmin)
+                {
+                    <a class="@Active("VideoGuides")" asp-area="Admin" asp-controller="VideoGuides" asp-action="Index"><i class="bi bi-play-btn"></i> Video guides</a>
+                    <a class="@Active("Downloads")" asp-area="Admin" asp-controller="Downloads" asp-action="Index"><i class="bi bi-download"></i> Downloads</a>
+                    <a class="@Active("Customers")" asp-area="Admin" asp-controller="Customers" asp-action="Index"><i class="bi bi-building"></i> Customers</a>
+                    <a class="@Active("Popups")" asp-area="Admin" asp-controller="Popups" asp-action="Index"><i class="bi bi-megaphone"></i> Pop-ups</a>
+                    <h2>Admin</h2>
+                    <a class="@Active("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people"></i> Users</a>
+                }
+                <h2>Site</h2>
+                <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> View website</a>
             </nav>
+            <div class="admin-user">
+                <b>@User.Identity?.Name</b>
+                <span>@(isAdmin ? "Administrator" : "Contributor")</span>
+            </div>
         </aside>
-        <main class="flex-grow-1 p-3 p-md-4">
+        <main class="admin-main" id="main">
             @if (TempData["Success"] is string success)
             {
-                <div class="alert alert-success">@success</div>
+                <div class="alert alert-success" role="status">@success</div>
             }
             @if (TempData["Error"] is string error)
             {
-                <div class="alert alert-danger">@error</div>
+                <div class="alert alert-danger" role="alert">@error</div>
             }
             @RenderBody()
         </main>

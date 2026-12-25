@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PindahWebsite3.Data;
 using PindahWebsite3.Models.ZimsecLibrary;
@@ -56,6 +55,13 @@ public class ZimsecLibraryIndexer : IZimsecLibraryIndexer
             }
         }
 
+        // New host without the PDFs yet (they are pulled from cloud storage on demand): keep the index as it is.
+        if (diskFiles.Count == 0)
+        {
+            var kept = await _context.Documents.CountAsync(cancellationToken);
+            return new ZimsecIndexReport(0, 0, 0, kept, 0);
+        }
+
         var existing = await _context.Documents.ToDictionaryAsync(d => d.RelativePath, StringComparer.OrdinalIgnoreCase, cancellationToken);
         var added = 0;
         var updated = 0;
@@ -81,7 +87,6 @@ public class ZimsecLibraryIndexer : IZimsecLibraryIndexer
                     doc.ContentHash = hash;
                     doc.IndexedAtUtc = DateTime.UtcNow;
                     await ExtractIntoDocumentAsync(doc, fullPath, cancellationToken);
-                    await UpsertFtsAsync(doc, cancellationToken);
                     updated++;
                 }
                 else
@@ -101,7 +106,6 @@ public class ZimsecLibraryIndexer : IZimsecLibraryIndexer
                     await ExtractIntoDocumentAsync(doc, fullPath, cancellationToken);
                     _context.Documents.Add(doc);
                     await _context.SaveChangesAsync(cancellationToken);
-                    await UpsertFtsAsync(doc, cancellationToken);
                     added++;
                 }
             }
@@ -117,7 +121,6 @@ public class ZimsecLibraryIndexer : IZimsecLibraryIndexer
         var removed = 0;
         foreach (var stale in existing.Values.Where(d => !diskFiles.ContainsKey(d.RelativePath)).ToList())
         {
-            await DeleteFtsAsync(stale.Id, cancellationToken);
             _context.Documents.Remove(stale);
             removed++;
         }
@@ -159,45 +162,5 @@ public class ZimsecLibraryIndexer : IZimsecLibraryIndexer
         doc.ExtractedText = sb.ToString();
         if (doc.ExtractedText.Length > 500_000)
             doc.ExtractedText = doc.ExtractedText[..500_000];
-    }
-
-    private async Task UpsertFtsAsync(ZimsecLibraryDocument doc, CancellationToken cancellationToken)
-    {
-        var connectionString = _configuration.GetConnectionString("ZimsecContextConnection")
-            ?? "Data Source=zimsec.db";
-        await using var connection = new SqliteConnection(connectionString);
-        await connection.OpenAsync(cancellationToken);
-
-        await using (var del = connection.CreateCommand())
-        {
-            del.CommandText = "DELETE FROM DocumentSearch WHERE DocumentId = @id";
-            del.Parameters.AddWithValue("@id", doc.Id);
-            await del.ExecuteNonQueryAsync(cancellationToken);
-        }
-
-        await using var insert = connection.CreateCommand();
-        insert.CommandText = """
-            INSERT INTO DocumentSearch (DocumentId, Title, Subject, Level, FileName, Body)
-            VALUES (@id, @title, @subject, @level, @file, @body)
-            """;
-        insert.Parameters.AddWithValue("@id", doc.Id);
-        insert.Parameters.AddWithValue("@title", doc.Title);
-        insert.Parameters.AddWithValue("@subject", doc.SubjectDisplay);
-        insert.Parameters.AddWithValue("@level", doc.Level);
-        insert.Parameters.AddWithValue("@file", doc.FileName);
-        insert.Parameters.AddWithValue("@body", doc.ExtractedText);
-        await insert.ExecuteNonQueryAsync(cancellationToken);
-    }
-
-    private async Task DeleteFtsAsync(int documentId, CancellationToken cancellationToken)
-    {
-        var connectionString = _configuration.GetConnectionString("ZimsecContextConnection")
-            ?? "Data Source=zimsec.db";
-        await using var connection = new SqliteConnection(connectionString);
-        await connection.OpenAsync(cancellationToken);
-        await using var cmd = connection.CreateCommand();
-        cmd.CommandText = "DELETE FROM DocumentSearch WHERE DocumentId = @id";
-        cmd.Parameters.AddWithValue("@id", documentId);
-        await cmd.ExecuteNonQueryAsync(cancellationToken);
     }
 }

@@ -11,6 +11,6 @@ public sealed class SeoSlugRouteConstraint : IRouteConstraint
             return false;
         }
 
-        return SeoLandingCatalog.TryGet(slug, out _);
+        return SeoLandingCatalog.TryGet(slug, out _) || SeoLandingCatalog.TryGetRedirect(slug, out _);
     }
 }

@@ -2,63 +2,54 @@
 @{
     ViewData["Title"] = "Articles";
     bool isAdmin = ViewBag.IsAdmin == true;
+    string? status = ViewBag.StatusFilter as string;
+    string tab(string? s) => string.Equals(status ?? "", s ?? "", StringComparison.OrdinalIgnoreCase) ? "btn-dark" : "btn-outline-secondary";
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="page-head">
     <div>
-        <h1 class="h3 mb-1">Articles</h1>
-        <p class="text-muted mb-0">
-            Featured on landing: @ViewBag.FeaturedCount / @ViewBag.MaxFeatured
-            @(isAdmin ? "" : " (your articles only)")
-        </p>
+        <h1>Articles</h1>
+        <p>Featured on the home page: @ViewBag.FeaturedCount of @ViewBag.MaxFeatured slots@(isAdmin ? "" : " · showing your articles only")</p>
     </div>
-    <div class="d-flex gap-2">
-        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-status="">All</a>
-        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-status="Draft">Drafts</a>
-        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-status="Published">Published</a>
-        <a class="btn btn-primary btn-sm" asp-action="Create">New article</a>
-    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg"></i> New article</a>
 </div>
 
-<div class="table-responsive bg-white border rounded">
-    <table class="table table-hover mb-0 align-middle">
-        <thead class="table-light">
-            <tr>
-                <th>Heading</th>
-                <th>Author</th>
-                <th>Status</th>
-                <th>Created</th>
-                <th>Featured</th>
-                <th></th>
-            </tr>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 admin-wrap">
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm @tab(null)" asp-action="Index" asp-route-q="@ViewBag.Query">All</a>
+        <a class="btn btn-sm @tab("Draft")" asp-action="Index" asp-route-status="Draft" asp-route-q="@ViewBag.Query">Drafts</a>
+        <a class="btn btn-sm @tab("Published")" asp-action="Index" asp-route-status="Published" asp-route-q="@ViewBag.Query">Published</a>
+    </div>
+    <form method="get" class="d-flex gap-2" role="search">
+        <input type="hidden" name="status" value="@status" />
+        <input type="search" name="q" value="@ViewBag.Query" class="form-control form-control-sm" placeholder="Search headings…" aria-label="Search articles" style="min-width:16rem" />
+        <button class="btn btn-sm btn-outline-secondary" type="submit">Search</button>
+    </form>
+</div>
+
+<div class="table-responsive admin-wrap">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr><th>Article</th><th>Author</th><th>Status</th><th>Updated</th><th>Featured</th><th></th></tr>
         </thead>
         <tbody>
         @if (!Model.Any())
         {
-            <tr><td colspan="6" class="text-muted p-4">No articles yet.</td></tr>
+            <tr><td colspan="6" class="text-muted p-4">No articles found.</td></tr>
         }
         @foreach (var article in Model)
         {
             <tr>
                 <td>
-                    <div class="fw-semibold">@article.Heading</div>
+                    <div class="fw-semibold text-dark">@article.Heading</div>
                     <div class="small text-muted">/@article.Slug</div>
                 </td>
                 <td class="small">@article.AuthorDisplayName</td>
-                <td><span class="badge text-bg-secondary">@article.Status</span></td>
-                <td class="small text-muted">@article.DateCreated.ToString("yyyy-MM-dd")</td>
-                <td>
-                    @if (article.IsFeatured)
-                    {
-                        <span class="badge text-bg-warning">#@article.FeaturedRank</span>
-                    }
-                    else
-                    {
-                        <span class="text-muted">—</span>
-                    }
-                </td>
+                <td><span class="pill @(article.Status == NewsStatus.Published ? "pill--ok" : "pill--warn")">@article.Status</span></td>
+                <td class="small text-muted">@((article.DateModified ?? article.DateCreated).ToString("d MMM yyyy"))</td>
+                <td>@if (article.IsFeatured) { <span class="pill pill--feat">Slot @article.FeaturedRank</span> } else { <span class="text-muted">—</span> }</td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-secondary" asp-area="" asp-controller="News" asp-action="Details" asp-route-slug="@article.Slug" target="_blank">View</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-area="" asp-controller="News" asp-action="Details" asp-route-slug="@article.Slug" target="_blank" rel="noopener">View</a>
                     <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@article.Id">Edit</a>
                     @if (isAdmin && article.Status == NewsStatus.Published)
                     {
@@ -68,7 +59,7 @@
                             <button type="submit" class="btn btn-sm btn-outline-warning">@(article.IsFeatured ? "Unfeature" : "Feature")</button>
                         </form>
                     }
-                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this article?');">
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this article? This cannot be undone.');">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="id" value="@article.Id" />
                         <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>

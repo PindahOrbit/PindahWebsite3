@@ -9,6 +9,11 @@ public class SeoController : Controller
     [HttpGet]
     public IActionResult Landing(string slug)
     {
+        if (SeoLandingCatalog.TryGetRedirect(slug, out var externalUrl))
+        {
+            return RedirectPermanent(externalUrl);
+        }
+
         if (!SeoLandingCatalog.TryGet(slug, out var page))
         {
             return NotFound();

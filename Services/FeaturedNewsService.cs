@@ -71,21 +71,7 @@ public class FeaturedNewsService
 
     public async Task<List<News>> GetLandingFeaturedAsync(CancellationToken cancellationToken = default)
     {
-        var featured = await _context.News
-            .AsNoTracking()
-            .Include(n => n.Author)
-            .Where(n => n.IsFeatured && n.Status == NewsStatus.Published)
-            .OrderBy(n => n.FeaturedRank ?? int.MaxValue)
-            .ThenByDescending(n => n.DatePublished ?? n.DateCreated)
-            .Take(CmsConstants.MaxFeaturedSlots)
-            .ToListAsync(cancellationToken);
-
-        if (featured.Count > 0)
-        {
-            return featured;
-        }
-
-        // Fallback: latest published when nothing is curated.
+        // The home page always shows the three newest published posts, so scheduled posts appear without manual featuring.
         return await _context.News
             .AsNoTracking()
             .Include(n => n.Author)

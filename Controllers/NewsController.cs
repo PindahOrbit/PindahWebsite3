@@ -26,6 +26,20 @@ public class NewsController : Controller
         _logger = logger;
     }
 
+    [HttpGet("/news/cover/{slug}.jpg")]
+    [ResponseCache(Duration = 86400, Location = ResponseCacheLocation.Any, VaryByQueryKeys = new[] { "size" })]
+    public async Task<IActionResult> Cover(string slug, string? size)
+    {
+        var article = await _context.News.AsNoTracking().FirstOrDefaultAsync(n => n.Slug == slug);
+        if (article == null)
+        {
+            return NotFound();
+        }
+
+        var bytes = CoverImageService.Render(article.Heading, "Pindah Insights", string.Equals(size, "square", StringComparison.OrdinalIgnoreCase));
+        return File(bytes, "image/jpeg");
+    }
+
     public async Task<IActionResult> Index()
     {
         var articles = await _context.News
@@ -244,6 +258,8 @@ public class NewsController : Controller
         return RedirectToAction(nameof(Details), new { slug });
     }
 
+    [HttpGet("news/details/{slug}")]
+    [HttpGet("news/details")]
     public async Task<IActionResult> Details(string slug)
     {
         if (string.IsNullOrEmpty(slug))
@@ -258,7 +274,15 @@ public class NewsController : Controller
 
         if (article == null)
         {
-            return NotFound();
+            // Removed articles are gone for good; 410 makes search engines drop them faster than 404.
+            Response.Headers["X-Robots-Tag"] = "noindex";
+            return new ContentResult
+            {
+                StatusCode = StatusCodes.Status410Gone,
+                ContentType = "text/html; charset=utf-8",
+                Content = "<!doctype html><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Article removed | Pindah</title>"
+                    + "<h1>This article has been removed</h1><p><a href=\"/news\">Read our latest articles</a></p>"
+            };
         }
 
         var canPreview = User.IsInRole(CmsConstants.RoleAdmin)

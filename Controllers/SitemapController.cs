@@ -32,7 +32,7 @@ public class SitemapController : Controller
             CreateUrlEntry($"{baseUrl}/product-guides", now, "weekly", "0.8"),
             CreateUrlEntry($"{baseUrl}/news", now.AddDays(-1), "daily", "0.8"),
             CreateUrlEntry($"{baseUrl}/video-guides", now.AddDays(-1), "weekly", "0.7"),
-            CreateUrlEntry($"{baseUrl}/product-guides", now.AddDays(-1), "weekly", "0.7"),
+            CreateUrlEntry($"{baseUrl}/zimsec", now.AddDays(-1), "weekly", "0.6"),
             CreateUrlEntry($"{baseUrl}/downloads", now.AddDays(-1), "weekly", "0.6"),
             CreateUrlEntry($"{baseUrl}/crm", now.AddDays(-1), "weekly", "0.9"),
             CreateUrlEntry($"{baseUrl}/crm/dashboard", now.AddDays(-1), "weekly", "0.7"),
@@ -127,7 +127,6 @@ public class SitemapController : Controller
             CreateUrlEntry($"{baseUrl}/logistics/analytics", now.AddDays(-1), "weekly", "0.7"),
             CreateUrlEntry($"{baseUrl}/accounting", now.AddDays(-1), "weekly", "1.0"),
             CreateUrlEntry($"{baseUrl}/accounting/dashboard", now.AddDays(-1), "weekly", "0.7"),
-            CreateUrlEntry($"{baseUrl}/accounting/journalentry", now.AddDays(-1), "weekly", "0.7"),
             CreateUrlEntry($"{baseUrl}/accounting/issuetransfer", now.AddDays(-1), "weekly", "0.7"),
             CreateUrlEntry($"{baseUrl}/accounting/invoices", now.AddDays(-1), "weekly", "0.7"),
             CreateUrlEntry($"{baseUrl}/accounting/quotations", now.AddDays(-1), "weekly", "0.7"),
@@ -172,6 +171,17 @@ public class SitemapController : Controller
 
         urls.AddRange(articles.Select(a =>
             CreateUrlEntry($"{baseUrl}/news/details/{a.Slug}", a.Date, "monthly", "0.7")));
+
+        // Customer stories: the listing plus one page per published customer that has a story.
+        var customers = await _context.CustomerStories
+            .AsNoTracking()
+            .Where(c => c.IsPublished && c.Story != "")
+            .Select(c => c.Slug)
+            .ToListAsync();
+
+        urls.Add(CreateUrlEntry($"{baseUrl}/customers", now.AddDays(-1), "weekly", "0.7"));
+        urls.AddRange(customers.Select(slug =>
+            CreateUrlEntry($"{baseUrl}/customers/details/{slug}", now.AddDays(-1), "monthly", "0.6")));
 
         urls.AddRange(_productGuides.ListGuides().Select(g =>
             CreateUrlEntry($"{baseUrl}/product-guides/{g.Slug}", g.LastModifiedUtc, "monthly", "0.65")));

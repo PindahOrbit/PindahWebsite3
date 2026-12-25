@@ -31,6 +31,7 @@ public class DashboardController : Controller
         ViewBag.MaxFeatured = CmsConstants.MaxFeaturedSlots;
         ViewBag.DownloadCount = downloads;
         ViewBag.UserCount = users;
+        ViewBag.DbProvider = _context.Database.ProviderName;
 
         var recent = await _context.News
             .AsNoTracking()

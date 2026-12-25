@@ -1,0 +1,40 @@
+@model List<PindahWebsite3.Models.CustomerStory>
+@{
+    ViewData["Title"] = "Customers | Pindah";
+    ViewData["Description"] = "Pharmacies, distributors, universities and insurers across Zimbabwe that run on Pindah software.";
+    ViewData["CanonicalUrl"] = "https://pindah.org/customers";
+}
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-kicker">Customers</span>
+            <h1>Who runs on Pindah</h1>
+            <p>Pharmacies, distributors, universities and insurers across Zimbabwe.</p>
+        </div>
+        <div class="row g-4">
+            @foreach (var c in Model)
+            {
+                var hasStory = !string.IsNullOrWhiteSpace(c.Story);
+                <div class="col-md-6 col-lg-4">
+                    <div class="h-100 border rounded p-4 bg-white">
+                        <div style="height:72px" class="d-flex align-items-center mb-3">
+                            @if (!string.IsNullOrEmpty(c.LogoUrl))
+                            {
+                                <img src="@c.LogoUrl" alt="@c.Name logo" style="max-height:72px;max-width:180px;mix-blend-mode:multiply" loading="lazy" />
+                            }
+                            else
+                            {
+                                <strong class="fs-5">@c.Name</strong>
+                            }
+                        </div>
+                        <h2 class="h5">@c.Name@(string.IsNullOrWhiteSpace(c.Locations) ? "" : " · " + c.Locations)</h2>
+                        <p class="text-muted small mb-2">@c.Category</p>
+                        @if (!string.IsNullOrWhiteSpace(c.Summary)) { <p>@c.Summary</p> }
+                        @if (hasStory) { <a href="/customers/details/@c.Slug">Read the story →</a> }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

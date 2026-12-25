@@ -94,443 +94,290 @@
     }";
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+@{
+    ViewData["FullBleed"] = true;
+    var faqs = new (string Q, string A)[]
+    {
+        ("What does Pindah build?", "Pindah Private Limited in Harare builds enterprise software: ERP, accounting, CRM, HR and payroll, supply chain, manufacturing, logistics, construction, insurance, document management, school management (Frame) and healthcare software (BasaRx)."),
+        ("Does Pindah software handle USD and ZiG?", "Yes. The platform supports native multi-currency operations for Zimbabwe's USD and ZiG environment across transactions, ledgers and reporting."),
+        ("Is the software ZIMRA-ready?", "Accounting and ERP are designed for Zimbabwean compliance, including ZIMRA-aligned workflows and IFRS-style financial statements. Speak to us about your specific fiscal requirements."),
+        ("Can we start with one module and add more later?", "Yes. Every module shares one data model, so you can begin with accounting, inventory or a single site and add modules without migrating."),
+        ("Where do you provide implementation and support?", "From Harare, across Zimbabwe and Southern Africa: discovery, configuration, data migration, training and ongoing support."),
+        ("Is there a healthcare product?", "Yes. BasaRx (basarx.com) covers medical aid claims switching, pharmacy management and clinic EHR on one patient record.")
+    };
 }
 
-<div class="home-page">
-
-<section class="home-landing-banner home-landing-banner--mesh mb-0" aria-label="Pindah enterprise software platform introduction">
-    <div class="home-hero-glow" aria-hidden="true"></div>
-    <div class="home-hero-orb home-hero-orb--a" aria-hidden="true"></div>
-    <div class="home-hero-orb home-hero-orb--b" aria-hidden="true"></div>
-    <div class="home-hero-orb home-hero-orb--c" aria-hidden="true"></div>
-    <div class="home-hero-grid" aria-hidden="true"></div>
-    <div class="home-hero-nodes" aria-hidden="true"></div>
+@if (Model.IsChristmas)
+{
+    <partial name="_ChristmasHero" />
+}
+else
+{
+<section class="hero hero--flagship hero--photo" aria-label="Pindah enterprise software introduction">
     <div class="container">
-        <p class="home-landing-kicker mb-2">Enterprise software for Zimbabwe and Southern Africa</p>
-        <h1 class="home-landing-headline mb-2">Enterprise software for organizations across Zimbabwe.</h1>
-        <p class="home-landing-dek mb-4">
-            Pindah unifies finance, operations, healthcare, education, manufacturing, and logistics
-            into a single platform — giving leadership complete visibility and teams the infrastructure
-            to execute without constraint.
-        </p>
-        <div>
-            <a href="#contact" class="btn btn-primary me-2">Request a Demo</a>
-            <a href="#solutions" class="btn btn-light">Explore Solutions</a>
-        </div>
-    </div>
-</section>
-
-<section class="home-platform-section mb-5" aria-labelledby="platform-heading">
-    <div class="row align-items-start g-4">
-        <div class="col-lg-8">
-            <p class="section-kicker">Why Pindah</p>
-            <h2 class="h3 fw-bold mb-3" id="platform-heading">Enterprise Infrastructure Built for Zimbabwe's Operating Reality</h2>
-            <p class="lead mb-3">
-                Most organizations in Zimbabwe reach a point where spreadsheets, disconnected systems, and manual
-                processes become a liability. Information sits in silos. Compliance requires dedicated effort.
-                Growth exposes every operational gap.
-            </p>
-            <p class="mb-3">
-                Pindah was engineered for this inflection point. We provide a single platform where finance,
-                operations, customer relationships, human resources, and industry-specific workflows operate
-                from shared data. Every transaction posts to the general ledger in real time. Every audit trail
-                is immutable. Every report reflects operational reality — not a reconciled approximation.
-            </p>
-            <p class="mb-3">
-                Our platform serves hospital networks coordinating patient care across departments, schools managing
-                complete student lifecycles, manufacturers tracking production from raw material to finished goods,
-                and logistics operators orchestrating fleet movements across borders. These organizations require
-                systems that match their operational complexity.
-            </p>
-            <ul class="list-group list-group-flush border mb-0">
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>Finance, procurement and operations</span>
-                    <span class="badge text-bg-primary">ERP</span>
-                </li>
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>Sales pipeline and customer service</span>
-                    <span class="badge text-bg-primary">CRM</span>
-                </li>
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>Patient care and clinical workflows</span>
-                    <span class="badge text-bg-primary">Healthcare</span>
-                </li>
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>Student administration and fee management</span>
-                    <span class="badge text-bg-primary">Education</span>
-                </li>
-                <li class="list-group-item d-flex justify-content-between align-items-center">
-                    <span>Production planning and quality control</span>
-                    <span class="badge text-bg-primary">Manufacturing</span>
-                </li>
-            </ul>
-        </div>
-            <div class="col-lg-4">
-            <div class="home-capabilities-panel">
-                <p class="small fw-bold text-uppercase text-muted mb-3">Key capabilities</p>
-                <ul class="list-unstyled small mb-0">
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <span class="text-pindah-accent fw-bold">—</span>
-                        <span>Multi-entity consolidation</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <span class="text-pindah-accent fw-bold">—</span>
-                        <span>Real-time financial reporting</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <span class="text-pindah-accent fw-bold">—</span>
-                        <span>Role-based access control</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <span class="text-pindah-accent fw-bold">—</span>
-                        <span>Immutable audit trails</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <span class="text-pindah-accent fw-bold">—</span>
-                        <span>Offline synchronization</span>
-                    </li>
-                    <li class="mb-2 d-flex align-items-start gap-2">
-                        <span class="text-pindah-accent fw-bold">—</span>
-                        <span>ZIMRA fiscal integration</span>
-                    </li>
-                    <li class="mb-0 d-flex align-items-start gap-2">
-                        <span class="text-pindah-accent fw-bold">—</span>
-                        <span>API-first architecture</span>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<div class="home-metrics-strip home-proof-strip mb-5">
-    <div class="container">
-        <div class="row g-0">
-            <div class="col-6 col-lg-3 home-metric-cell">
-                <i class="bi bi-shield-check home-metric-icon" aria-hidden="true"></i>
-                <p class="home-metric-label mb-1">Compliance</p>
-                <p class="small mb-0 text-muted">ISO 27001 aligned security architecture</p>
-            </div>
-            <div class="col-6 col-lg-3 home-metric-cell">
-                <i class="bi bi-bank home-metric-icon" aria-hidden="true"></i>
-                <p class="home-metric-label mb-1">Finance</p>
-                <p class="small mb-0 text-muted">IFRS & ZIMRA fiscal compliance embedded</p>
-            </div>
-            <div class="col-6 col-lg-3 home-metric-cell">
-                <i class="bi bi-currency-exchange home-metric-icon" aria-hidden="true"></i>
-                <p class="home-metric-label mb-1">Currency</p>
-                <p class="small mb-0 text-muted">Native USD and ZiG multi-currency support</p>
-            </div>
-            <div class="col-6 col-lg-3 home-metric-cell">
-                <i class="bi bi-cloud home-metric-icon" aria-hidden="true"></i>
-                <p class="home-metric-label mb-1">Deployment</p>
-                <p class="small mb-0 text-muted">Cloud, on-premise, or hybrid infrastructure</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<section class="mb-5" aria-label="Customer proof">
-    <blockquote class="blockquote border-start border-4 border-primary ps-3 mb-0">
-        <p class="mb-0 fst-italic">Organizations using integrated platforms typically see decision cycles compress from weeks to days because information flows without friction.</p>
-    </blockquote>
-</section>
-
-<div class="home-section-band mb-5" id="solutions">
-    <div class="container">
-        <p class="section-kicker">Solutions</p>
-        <h2 class="h3 fw-bold mb-3">Enterprise Modules for Every Sector</h2>
-        <div class="row g-3">
-            @foreach (var module in Model.Modules)
-            {
-                <partial name="_ModuleCard" model="module" />
-            }
-        </div>
-    </div>
-</div>
-
-<section class="mb-5" aria-labelledby="architecture-heading">
-    <p class="section-kicker">Architecture</p>
-    <h2 class="h3 fw-bold mb-3" id="architecture-heading">Design Principles</h2>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="card h-100 home-pillar-card">
-                <img src="~/images/home/design-principles.jpg" alt="" class="card-img-top home-pillar-photo" width="640" height="360" loading="lazy" />
-                <div class="card-body">
-                    <i class="bi bi-shield-check home-pillar-icon" aria-hidden="true"></i>
-                    <p class="small fw-bold text-uppercase text-muted mb-2">01</p>
-                    <h3 class="h6 fw-bold">Compliance by design</h3>
-                    <p class="small mb-0">
-                        IFRS, ZIMRA fiscalization, and ISO 27001 requirements are embedded in the platform
-                        architecture — not bolted on as afterthoughts. Every transaction, every audit trail,
-                        every access control enforces compliance as a byproduct of normal operation.
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 home-pillar-card">
-                <img src="~/images/home/sector-finance.jpg" alt="" class="card-img-top home-pillar-photo" width="640" height="360" loading="lazy" />
-                <div class="card-body">
-                    <i class="bi bi-database home-pillar-icon" aria-hidden="true"></i>
-                    <p class="small fw-bold text-uppercase text-muted mb-2">02</p>
-                    <h3 class="h6 fw-bold">Single source of truth</h3>
-                    <p class="small mb-0">
-                        One unified data layer eliminates reconciliation. When inventory moves, the ledger
-                        updates. When a sale closes, AR reflects it immediately. Leadership sees current
-                        reality, not last month's approximation.
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 home-pillar-card">
-                <img src="~/images/home/operational-transformation.jpg" alt="" class="card-img-top home-pillar-photo" width="640" height="360" loading="lazy" />
-                <div class="card-body">
-                    <i class="bi bi-cloud home-pillar-icon" aria-hidden="true"></i>
-                    <p class="small fw-bold text-uppercase text-muted mb-2">03</p>
-                    <h3 class="h6 fw-bold">Built for African infrastructure</h3>
-                    <p class="small mb-0">
-                        Offline capability and synchronization are standard. Connectivity constraints
-                        are anticipated. Multi-currency environments are native. The platform operates
-                        reliably in the conditions where your teams actually work.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<div class="home-section-band mb-5">
-    <div class="container">
-        <div class="row align-items-start g-4">
-            <div class="col-lg-7">
-                <p class="section-kicker">Outcomes</p>
-                <h2 class="h3 fw-bold mb-3">What Changes When Systems Integrate</h2>
-                <p class="mb-3">
-                    When finance, operations, and industry workflows share a single data layer,
-                    the operational experience transforms fundamentally:
+        <div class="hero-grid">
+            <div>
+                <span class="eyebrow-text">ERP · Accounting · Healthcare · Education</span>
+                <h1>Enterprise software built for how Zimbabwe <em>actually operates.</em></h1>
+                <p class="hero-lead">
+                    One platform for finance, stock, people, sales, logistics and service — with USD and ZiG, ZIMRA-ready accounting
+                    and every module sharing a single data model. Designed and supported in Harare.
                 </p>
-                <ul class="mb-0">
-                    <li class="mb-2">Financial reports generate instantly from live transactional data</li>
-                    <li class="mb-2">Audit preparation requires minimal effort — documentation is continuous</li>
-                    <li class="mb-2">Month-end close compresses from weeks to days</li>
-                    <li class="mb-2">Staff capacity shifts from data reconciliation to value-adding analysis</li>
-                    <li class="mb-2">Customer response times improve as information becomes immediately available</li>
-                    <li class="mb-0">Compliance costs stabilize as regulatory requirements become operational byproducts</li>
-                </ul>
+                <div class="hero-actions">
+                    <a href="#contact" class="btn btn-primary btn-lg">Request a demo</a>
+                    <a href="#platform" class="btn btn-secondary btn-lg">Explore the platform</a>
+                    <a asp-controller="Downloads" asp-action="Index" class="btn btn-secondary btn-lg">Download</a>
+                </div>
+                <p class="hero-note"><strong>Pindah Private Limited.</strong> Cloud-hosted, modular, with onboarding, training and local support.</p>
             </div>
-            <div class="col-lg-5">
-                <img src="~/images/home/hero-enterprise.jpg" alt="Organised warehouse operations" class="home-inline-photo mb-3" width="800" height="500" loading="lazy" />
-                <div class="border p-4 bg-white">
-                    <p class="small fw-bold text-uppercase text-muted mb-3">Integration points</p>
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <p class="small fw-bold mb-1">General Ledger</p>
-                            <p class="small text-muted mb-0">All modules post automatically</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="small fw-bold mb-1">Inventory</p>
-                            <p class="small text-muted mb-0">Real-time stock valuation</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="small fw-bold mb-1">Procurement</p>
-                            <p class="small text-muted mb-0">Budget-controlled purchasing</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="small fw-bold mb-1">HR & Payroll</p>
-                            <p class="small text-muted mb-0">Workforce cost allocation</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="small fw-bold mb-1">CRM</p>
-                            <p class="small text-muted mb-0">Quote-to-cash automation</p>
-                        </div>
-                        <div class="col-6">
-                            <p class="small fw-bold mb-1">Reporting</p>
-                            <p class="small text-muted mb-0">Consolidated IFRS statements</p>
-                        </div>
+
+            <div class="console" id="console" aria-label="Sample Pindah screens">
+                <div class="console-bar">
+                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <div class="console-tabs" role="tablist" aria-label="Product views">
+                        <button role="tab" aria-selected="true" aria-controls="pane-fin" id="tab-fin" class="is-on">Finance</button>
+                        <button role="tab" aria-selected="false" aria-controls="pane-stock" id="tab-stock" tabindex="-1">Inventory</button>
+                        <button role="tab" aria-selected="false" aria-controls="pane-people" id="tab-people" tabindex="-1">People</button>
                     </div>
                 </div>
+
+                <div class="console-pane is-on" role="tabpanel" id="pane-fin" aria-labelledby="tab-fin">
+                    <div class="c-row c-head"><b>Sales invoice · posted</b><span class="chip chip--ok">Posted to ledger</span></div>
+                    <table class="c-table">
+                        <thead><tr><th>Account</th><th>Currency</th><th>Entry</th></tr></thead>
+                        <tbody>
+                            <tr><td>Accounts receivable</td><td>USD</td><td>Debit</td></tr>
+                            <tr><td>Sales revenue</td><td>USD</td><td>Credit</td></tr>
+                            <tr><td>Tax payable</td><td>USD</td><td>Credit</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="c-steps"><span class="done">Quote</span><span class="done">Invoice</span><span class="now">Ledger</span><span>Reports</span></div>
+                    <div class="c-note">Every operational transaction posts to the general ledger automatically.</div>
+                </div>
+
+                <div class="console-pane" role="tabpanel" id="pane-stock" aria-labelledby="tab-stock" hidden>
+                    <div class="c-row c-head"><b>Stock movement</b><span class="chip chip--ok">Received</span></div>
+                    <table class="c-table">
+                        <thead><tr><th>Item</th><th>Branch</th><th>Reorder</th></tr></thead>
+                        <tbody>
+                            <tr><td>Sample item A</td><td>Harare</td><td>Above threshold</td></tr>
+                            <tr><td>Sample item B</td><td>Bulawayo</td><td>Reorder suggested</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="c-steps"><span class="done">Purchase order</span><span class="done">Goods received</span><span class="now">Stock updated</span></div>
+                    <div class="c-note">Multi-branch inventory with automated reorder thresholds and POS integration.</div>
+                </div>
+
+                <div class="console-pane" role="tabpanel" id="pane-people" aria-labelledby="tab-people">
+                    <div class="c-row c-head"><b>Pay run</b><span class="chip">Draft</span></div>
+                    <div class="c-grid">
+                        <div><small>Period</small><b>Current month</b></div>
+                        <div><small>Currencies</small><b>USD · ZiG</b></div>
+                        <div><small>Deductions</small><b>Applied by rule</b></div>
+                        <div><small>Output</small><b>Payslips · journal</b></div>
+                    </div>
+                    <div class="c-steps"><span class="done">Attendance</span><span class="now">Payroll</span><span>Ledger</span></div>
+                    <div class="c-note">Payroll posts to the same ledger as everything else.</div>
+                </div>
+                <p class="console-cap">Illustrative screens with sample data.</p>
             </div>
         </div>
     </div>
-</div>
+</section>
+}
 
-<section class="mb-5" aria-labelledby="industries-heading">
-    <p class="section-kicker">Industries served</p>
-    <h2 class="h3 fw-bold mb-3" id="industries-heading">Enterprise Software for Zimbabwe's Key Sectors</h2>
-    <p class="lead mb-3">
-        We serve organizations across Zimbabwe and Southern Africa operating in regulated,
-        complex, and high-volume environments where system reliability is non-negotiable.
-    </p>
-    <div class="row g-0 border home-industries-grid">
-        <div class="col-md-6 col-lg-4 p-4 border-end border-bottom">
-            <img src="~/images/home/hero-enterprise.jpg" alt="" class="home-industry-photo mb-2" width="480" height="240" loading="lazy" />
-            <h3 class="h6 fw-bold mb-2">Mining & Resources</h3>
-            <p class="small mb-0">Asset management, procurement, fleet tracking, and financial consolidation for mining operations requiring strict compliance and multi-site visibility.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 p-4 border-end border-bottom">
-            <img src="~/images/heroes/hero-hospital.jpg" alt="" class="home-industry-photo mb-2" width="480" height="240" loading="lazy" />
-            <h3 class="h6 fw-bold mb-2">Healthcare & Hospitals</h3>
-            <p class="small mb-0">Clinical workflow management, patient records, pharmacy, laboratory, and billing for hospitals, clinics, and healthcare networks across Zimbabwe.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 p-4 border-bottom">
-            <img src="~/images/heroes/hero-education.jpg" alt="" class="home-industry-photo mb-2" width="480" height="240" loading="lazy" />
-            <h3 class="h6 fw-bold mb-2">Education & Schools</h3>
-            <p class="small mb-0">Complete school administration from enrollment through graduation. Fee management, academic tracking, and parent communication for primary and secondary schools.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 p-4 border-end border-bottom border-bottom-lg-0">
-            <img src="~/images/home/sector-manufacturing.jpg" alt="" class="home-industry-photo mb-2" width="480" height="240" loading="lazy" />
-            <h3 class="h6 fw-bold mb-2">Manufacturing</h3>
-            <p class="small mb-0">Production planning, shop floor control, quality management, and costing for FMCG, food processing, chemicals, and industrial manufacturers.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 p-4 border-end border-bottom border-bottom-lg-0">
-            <img src="~/images/heroes/hero-logistics.jpg" alt="" class="home-industry-photo mb-2" width="480" height="240" loading="lazy" />
-            <h3 class="h6 fw-bold mb-2">Transport & Logistics</h3>
-            <p class="small mb-0">Fleet management, route optimization, cross-border documentation, and delivery tracking for haulage and distribution companies.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 p-4">
-            <img src="~/images/heroes/hero-accounting.jpg" alt="" class="home-industry-photo mb-2" width="480" height="240" loading="lazy" />
-            <h3 class="h6 fw-bold mb-2">Financial Services</h3>
-            <p class="small mb-0">Insurance administration, broker management, premium collection, claims processing, and underwriting for insurance and microfinance companies.</p>
+<section class="section--tight" aria-label="At a glance">
+    <div class="container">
+        <div class="facts">
+            <div class="fact"><div class="num">13</div><p>modules on one platform — from ERP and accounting to healthcare and education.</p></div>
+            <div class="fact"><div class="num">1</div><p>data model shared by every module: no re-keying, no reconciliation between systems.</p></div>
+            <div class="fact"><div class="num">USD + ZiG</div><p>native multi-currency transactions, ledgers and reporting.</p></div>
+            <div class="fact"><div class="num">Harare</div><p>built, implemented and supported locally — a vendor you can visit.</p></div>
         </div>
     </div>
 </section>
 
-<div class="home-section-band mb-5">
+<partial name="_ClientStrip" model="Model.Customers" />
+
+<section class="section" id="platform" aria-labelledby="platform-heading">
     <div class="container">
-        <div class="row g-4">
-            <div class="col-lg-6">
-                <p class="section-kicker">Engagement</p>
-                <h2 class="h3 fw-bold mb-3">How We Work</h2>
-                <img src="~/images/home/engagement.jpg" alt="Specialists working through an implementation plan" class="home-inline-photo mb-3" width="800" height="500" loading="lazy" />
-                <p class="mb-3">
-                    We do not deliver software and withdraw. Every engagement follows a structured process
-                    that combines our enterprise architecture expertise with your operational domain knowledge.
-                </p>
-                <ol class="mb-0">
-                    <li class="mb-2"><strong>Discovery</strong> — We study your operations, processes, and pain points</li>
-                    <li class="mb-2"><strong>Architecture</strong> — We design a solution fitted to your requirements</li>
-                    <li class="mb-2"><strong>Implementation</strong> — Phased rollout with training and data migration</li>
-                    <li class="mb-2"><strong>Optimization</strong> — Ongoing support, tuning, and capability expansion</li>
-                </ol>
-            </div>
-            <div class="col-lg-6">
-                <p class="section-kicker">Who we serve</p>
-                <h2 class="h3 fw-bold mb-3">Client Profile</h2>
-                <img src="~/images/heroes/hero-hr.jpg" alt="Leadership team in a working session" class="home-inline-photo mb-3" width="800" height="500" loading="lazy" />
-                <p class="mb-3">
-                    Our most successful engagements involve organizations at operational inflection points.
-                    They have grown beyond the tools that enabled their early development.
-                </p>
-                <p class="mb-3">
-                    Manual processes that were once manageable have become bottlenecks. Information
-                    fragmentation that was tolerable has become dangerous. They require infrastructure
-                    that supports continued growth rather than constraining it.
-                </p>
-                <p class="mb-0">
-                    These organizations typically operate across multiple locations, face regulatory
-                    requirements as a normal condition of business, and recognize that operational
-                    infrastructure is either a competitive advantage or a competitive liability.
-                </p>
-            </div>
+        <div class="section-head">
+            <span class="section-kicker">The platform</span>
+            <h2 id="platform-heading">Every part of the business, on one platform</h2>
+            <p>Start with the module that hurts most. Add the rest when you are ready — they already speak to each other.</p>
+        </div>
+        <div class="module-grid">
+            <a class="module-tile" asp-controller="Erp" asp-action="Index"><span class="mt-kicker">Core</span><h3>ERP</h3><p>Finance, procurement, inventory, sales and projects with a single system of record.</p><span class="go">Explore ERP →</span></a>
+            <a class="module-tile" asp-controller="Accounting" asp-action="Index"><span class="mt-kicker">Core</span><h3>Accounting</h3><p>General ledger, payables, receivables and ZIMRA-ready reporting in USD and ZiG.</p><span class="go">Explore accounting →</span></a>
+            <a class="module-tile" asp-controller="Crm" asp-action="Index"><span class="mt-kicker">Core</span><h3>CRM</h3><p>Pipeline, customers and service history connected to billing and delivery.</p><span class="go">Explore CRM →</span></a>
+            <a class="module-tile" asp-controller="Hr" asp-action="Index"><span class="mt-kicker">Core</span><h3>HR &amp; payroll</h3><p>People records, attendance, leave and payroll that post straight to the ledger.</p><span class="go">Explore HR →</span></a>
+            <a class="module-tile" asp-controller="Scm" asp-action="Index"><span class="mt-kicker">Operations</span><h3>Supply chain</h3><p>Procurement, warehousing and multi-branch stock with reorder control.</p><span class="go">Explore SCM →</span></a>
+            <a class="module-tile" asp-controller="Manufacturing" asp-action="Index"><span class="mt-kicker">Operations</span><h3>Manufacturing</h3><p>Bills of materials, planning, shop floor, quality and traceability.</p><span class="go">Explore manufacturing →</span></a>
+            <a class="module-tile" asp-controller="Logistics" asp-action="Index"><span class="mt-kicker">Operations</span><h3>Logistics</h3><p>Fleet, trips and delivery with proof of delivery.</p><span class="go">Explore logistics →</span></a>
+            <a class="module-tile" asp-controller="Dms" asp-action="Index"><span class="mt-kicker">Operations</span><h3>Documents</h3><p>Records, approvals and workflows with a full audit trail.</p><span class="go">Explore documents →</span></a>
+            <a class="module-tile" href="https://basarx.com" rel="noopener"><span class="mt-kicker">Healthcare</span><h3>BasaRx</h3><p>Medical aid claims switching, pharmacy management and clinic EHR.</p><span class="go">Visit basarx.com →</span></a>
+            <a class="module-tile" asp-controller="Hospital" asp-action="Index"><span class="mt-kicker">Healthcare</span><h3>Hospital management</h3><p>Wards, admissions, theatre, dispensary and billing on one record.</p><span class="go">Explore hospitals →</span></a>
+            <a class="module-tile" asp-controller="Sms" asp-action="Index"><span class="mt-kicker">Education</span><h3>Frame</h3><p>School management: admissions, fees, academics, boarding and parent portals.</p><span class="go">Explore Frame →</span></a>
+            <a class="module-tile" asp-controller="Insurance" asp-action="Index"><span class="mt-kicker">Financial</span><h3>Insurance</h3><p>Policies, premiums and claims with underwriting visibility.</p><span class="go">Explore insurance →</span></a>
         </div>
     </div>
-</div>
+</section>
 
-<section class="mb-5" aria-labelledby="zimbabwe-solutions-heading">
-    <p class="section-kicker">Popular in Zimbabwe</p>
-    <h2 class="h3 fw-bold mb-3" id="zimbabwe-solutions-heading">Software solutions Zimbabwe businesses search for</h2>
-    <p class="text-muted mb-3">Pindah builds and implements enterprise systems for Harare and organizations nationwide — explore dedicated pages for the software categories Zimbabwean buyers search for most.</p>
-    <div class="row g-2">
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/erp-software-zimbabwe">ERP software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/accounting-software-zimbabwe">Accounting software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/school-management-software-zimbabwe">School management software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/hospital-management-system-zimbabwe">Hospital management system Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/pos-system-zimbabwe">POS system Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/payroll-software-zimbabwe">Payroll software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/inventory-management-software-zimbabwe">Inventory management software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/fleet-management-software-zimbabwe">Fleet management software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/zimra-compliant-accounting-software">ZIMRA compliant accounting software</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/manufacturing-software-zimbabwe">Manufacturing software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/mining-erp-zimbabwe">Mining ERP Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/wholesale-erp-zimbabwe">Wholesale ERP Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/hotel-management-software-zimbabwe">Hotel management software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/church-management-software-zimbabwe">Church management software Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/sap-alternative-zimbabwe">SAP alternative Zimbabwe</a></div>
-        <div class="col-md-6 col-lg-4"><a class="text-decoration-none" href="/enterprise-software-harare">Enterprise software Harare</a></div>
+<section class="section section--paper" aria-labelledby="sectors-heading">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-kicker">Industries</span>
+            <h2 id="sectors-heading">Built for the sectors that run the economy</h2>
+        </div>
+        <div class="photo-grid">
+            <a class="photo-card" href="https://basarx.com" rel="noopener">
+                <img src="/images/photos/doctor-tablet.jpg" alt="Clinician smiling while using a tablet" width="1000" height="1500" loading="lazy" />
+                <h3>Healthcare</h3>
+                <p>Claims switching, pharmacy and clinic management with BasaRx, plus hospital systems.</p>
+                <span class="link-arrow">BasaRx</span>
+            </a>
+            <a class="photo-card" asp-controller="Sms" asp-action="Index">
+                <img src="/images/photos/teacher.jpg" alt="Smiling teacher holding a notebook in a classroom" width="1000" height="1498" loading="lazy" />
+                <h3>Education</h3>
+                <p>Frame runs admissions, fees, academics and parent communication for schools.</p>
+                <span class="link-arrow">Frame</span>
+            </a>
+            <a class="photo-card" asp-controller="Logistics" asp-action="Index">
+                <img src="/images/photos/warehouse.jpg" alt="Warehouse worker among stacked goods" width="1400" height="932" loading="lazy" />
+                <h3>Trade &amp; logistics</h3>
+                <p>Multi-branch stock, POS, fleet and delivery tied to the ledger.</p>
+                <span class="link-arrow">Logistics</span>
+            </a>
+            <a class="photo-card" asp-controller="Erp" asp-action="Index">
+                <img src="/images/photos/team-laptop.jpg" alt="Three colleagues reviewing figures together on a laptop" width="1400" height="913" loading="lazy" />
+                <h3>Business &amp; finance</h3>
+                <p>ERP, accounting, CRM and HR for organisations that have outgrown spreadsheets.</p>
+                <span class="link-arrow">ERP</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section band-ink" aria-labelledby="basarx-heading">
+    <div class="container">
+        <div class="statement">
+            <div>
+                <span class="section-kicker">New · BasaRx</span>
+                <blockquote id="basarx-heading">Medical aid claims switching, pharmacy and clinic management — <em>on one patient record.</em></blockquote>
+                <p style="font-size:1.15rem">
+                    Verify cover before treatment, dispense with pharmacist verification, chart in the EHR and settle claims
+                    electronically. The healthcare face of the Pindah platform.
+                </p>
+                <p><a href="https://basarx.com" rel="noopener" class="link-arrow">Visit basarx.com</a> &nbsp;·&nbsp; <a href="https://basarx.com/medical-aid-claims-switching-zimbabwe" rel="noopener" class="link-arrow">Claims switching</a></p>
+            </div>
+            <img src="/images/photos/rural-clinic.jpg" alt="A health worker taking an older woman's blood pressure at a community clinic" width="1400" height="932" loading="lazy" />
+        </div>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="why-heading">
+    <div class="container">
+        <div class="section-head">
+            <span class="section-kicker">Why Pindah</span>
+            <h2 id="why-heading">Designed around Zimbabwe's operating reality</h2>
+        </div>
+        <div class="cols-3">
+            <div class="text-block"><h3>One data model</h3><p>Every transaction — a stock receipt, a till sale, a payroll run — posts to the same ledger. Financial statements always reflect operations.</p></div>
+            <div class="text-block"><h3>Dual-currency native</h3><p>USD and ZiG are first-class in transactions, ledgers and reporting, with IFRS-style presentation and ZIMRA-aligned workflows.</p></div>
+            <div class="text-block"><h3>Modular, not monolithic</h3><p>Start with one module or site and add more without migrating or re-platforming.</p></div>
+            <div class="text-block"><h3>Audit and control</h3><p>Role-based access, secure transaction logging and audit trails across modules.</p></div>
+            <div class="text-block"><h3>Cloud-hosted</h3><p>Browser-based, managed by Pindah, with backups and monitoring — no server hardware to maintain.</p></div>
+            <div class="text-block"><h3>Local partnership</h3><p>Discovery, implementation, data migration, training and support from our team in Harare.</p></div>
+        </div>
     </div>
 </section>
 
 @if (Model.FeaturedNews.Any())
 {
-    <section class="mb-5" aria-labelledby="insights-heading">
-        <p class="section-kicker">Insights</p>
-        <h2 class="h3 fw-bold mb-2" id="insights-heading">Enterprise Software News & Insights</h2>
-        <p class="lead text-muted mb-3">Real-world case studies, implementation insights, and ROI metrics for ERP, CRM, Manufacturing, Insurance, and digital transformation in Zimbabwe.</p>
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-            @foreach (var article in Model.FeaturedNews.Take(CmsConstants.MaxFeaturedSlots))
-            {
-                <div class="col">
-                    <div class="card h-100">
+    <section class="section section--paper" aria-labelledby="insights-heading">
+        <div class="container">
+            <div class="section-head">
+                <span class="section-kicker">Insights</span>
+                <h2 id="insights-heading">News and implementation insights</h2>
+            </div>
+            <div class="post-grid">
+                @foreach (var article in Model.FeaturedNews.Take(CmsConstants.MaxFeaturedSlots))
+                {
+                    var excerpt = System.Text.RegularExpressions.Regex.Replace(article.Content, "<[^>]*>", " ");
+                    excerpt = System.Text.RegularExpressions.Regex.Replace(excerpt, @"\s+", " ").Trim();
+                    <a class="post-card" asp-controller="News" asp-action="Details" asp-route-slug="@article.Slug">
                         @if (!string.IsNullOrEmpty(article.CoverImageUrl))
                         {
-                            <img src="@article.CoverImageUrl" class="card-img-top" alt="@article.Heading" style="height: 180px; object-fit: cover;" loading="lazy" />
+                            <img src="@article.CoverImageUrl" alt="@article.Heading" loading="lazy" />
                         }
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">@article.Heading</h5>
-                            <p class="card-text text-muted small mb-2">
-                                <i class="bi bi-calendar"></i> @((article.DatePublished ?? article.DateCreated).ToString("MMMM dd, yyyy"))
-                                @if (!string.IsNullOrEmpty(article.AuthorDisplayName))
-                                {
-                                    <span class="mx-1">·</span>
-                                    <i class="bi bi-person"></i> @article.AuthorDisplayName
-                                }
-                            </p>
-                            @{
-                                var excerpt = System.Text.RegularExpressions.Regex.Replace(article.Content, "<[^>]*>", " ");
-                                excerpt = System.Text.RegularExpressions.Regex.Replace(excerpt, @"\s+", " ").Trim();
-                            }
-                            <p class="card-text flex-grow-1">
-                                @(excerpt.Length > 150 ? excerpt[..150] + "..." : excerpt)
-                            </p>
-            <a asp-controller="News" asp-action="Details" asp-route-slug="@article.Slug" class="btn btn-outline-primary btn-sm mt-auto">Read More</a>
-                        </div>
-                    </div>
-                </div>
-            }
+                        <div class="meta">@((article.DatePublished ?? article.DateCreated).ToString("d MMMM yyyy"))@(string.IsNullOrEmpty(article.AuthorDisplayName) ? "" : " · " + article.AuthorDisplayName)</div>
+                        <h3>@article.Heading</h3>
+                        <p>@(excerpt.Length > 140 ? excerpt[..140] + "…" : excerpt)</p>
+                    </a>
+                }
+            </div>
+            <p class="mt-4 mb-0"><a asp-controller="News" asp-action="Index" class="link-arrow">All insights</a></p>
         </div>
     </section>
 }
 
-<section class="home-cta-band mb-5" id="contact" aria-label="Contact Pindah">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-7">
-                <p class="home-landing-kicker mb-2">Get started</p>
-                <h2 class="h3 fw-bold mb-3">Ready to Modernize Your Operations?</h2>
-                <p class="mb-3 text-muted">
-                    If your organization has reached the point where operational infrastructure requires
-                    reinvestment, we welcome the conversation. Initial discussions focus on understanding
-                    your challenges and determining whether our capabilities align with your requirements.
-                </p>
-                <p class="mb-0 text-muted">
-                    No obligation. No generic presentations. We learn about your operations, you learn
-                    about our approach, and we determine next steps together.
-                </p>
-            </div>
-            <div class="col-lg-5">
-                <a href="mailto:admin@pindah.org" class="btn btn-primary mb-2">Start a conversation</a>
-                <a href="https://wa.me/263714856897" class="btn btn-secondary mb-2" target="_blank" rel="noopener noreferrer">WhatsApp us directly</a>
-                <p class="small text-muted mb-0">
-                    admin@pindah.org &middot; +263 714 856 897<br />
-                    Harare, Zimbabwe
-                </p>
-            </div>
+<section class="section" aria-labelledby="faq-heading">
+    <div class="container" style="max-width: 880px">
+        <div class="section-head">
+            <span class="section-kicker">Questions</span>
+            <h2 id="faq-heading">Frequently asked</h2>
+        </div>
+        <div class="accordion" id="homeFaq">
+            @for (var i = 0; i < faqs.Length; i++)
+            {
+                var id = $"home-faq-{i}";
+                <div class="accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button @(i > 0 ? "collapsed" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#@id" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="@id">@faqs[i].Q</button>
+                    </h3>
+                    <div id="@id" class="accordion-collapse collapse @(i == 0 ? "show" : "")" data-bs-parent="#homeFaq">
+                        <div class="accordion-body">@faqs[i].A</div>
+                    </div>
+                </div>
+            }
         </div>
     </div>
 </section>
 
-</div>
+<section class="section--tight" aria-label="Explore topics" style="padding-bottom:3rem">
+    <div class="container">
+        <span class="section-kicker">Explore</span>
+        <div class="topic-cloud">
+            @foreach (var p in PindahWebsite3.Services.SeoLandingCatalog.All.OrderBy(p => p.H1))
+            {
+                <a href="/@p.Slug">@p.H1</a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="cta @(Model.IsChristmas ? "cta--christmas" : "")" id="contact" aria-labelledby="cta-heading">
+    <div class="container">
+        <h2 id="cta-heading">Ready to run on one platform?</h2>
+        <p>A conversation about your operations — no generic presentation, no obligation. We learn how you work, then show you how Pindah fits.</p>
+        <div class="hero-actions">
+            <a href="mailto:admin@pindah.org?subject=Pindah%20demo%20request" class="btn btn-primary btn-lg">Start a conversation</a>
+            <a href="https://wa.me/263714856897" class="btn btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">WhatsApp +263 714 856 897</a>
+        </div>
+        <small>admin@pindah.org · Harare, Zimbabwe</small>
+    </div>
+</section>
+
+<script type="application/ld+json">
+@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object>
+{
+    ["@context"] = "https://schema.org",
+    ["@type"] = "FAQPage",
+    ["mainEntity"] = faqs.Select(f => new Dictionary<string, object>
+    {
+        ["@type"] = "Question",
+        ["name"] = f.Q,
+        ["acceptedAnswer"] = new Dictionary<string, object> { ["@type"] = "Answer", ["text"] = f.A }
+    }).ToArray()
+}))
+</script>

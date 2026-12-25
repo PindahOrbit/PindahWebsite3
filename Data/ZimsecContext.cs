@@ -12,6 +12,12 @@ public class ZimsecContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Postgres (Supabase): keep tables out of the exposed "public" schema.
+        if (Database.IsNpgsql())
+        {
+            modelBuilder.HasDefaultSchema("zimsec");
+        }
+
         modelBuilder.Entity<ZimsecStudent>(e =>
         {
             e.HasIndex(x => x.PhoneNumber).IsUnique();

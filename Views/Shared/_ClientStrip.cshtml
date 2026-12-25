@@ -1,0 +1,43 @@
+@model IReadOnlyList<PindahWebsite3.Models.CustomerStory>
+@if (Model != null && Model.Count > 0)
+{
+    // Repeat short lists so the scrolling track always overflows the screen.
+    var repeat = Model.Count >= 8 ? 2 : Math.Max(2, (int)Math.Ceiling(16d / Model.Count));
+    var heading = ViewData["ClientStripHeading"] as string ?? "Trusted by businesses across Zimbabwe";
+    <section class="client-strip" aria-label="@heading">
+        <div class="container">
+            <p class="client-strip-title">@heading</p>
+        </div>
+        <div class="client-marquee">
+            <ul class="client-track">
+                @for (var r = 0; r < repeat; r++)
+                {
+                    foreach (var c in Model)
+                    {
+                        var hasStory = !string.IsNullOrWhiteSpace(c.Story);
+                        var hasLogo = !string.IsNullOrEmpty(c.LogoUrl);
+                        var tabindex = r > 0 ? "-1" : "0";
+                        <li class="client-item" @(r > 0 ? "aria-hidden=true" : "")>
+                            @if (hasStory)
+                            {
+                                <a href="/customers/details/@c.Slug" tabindex="@tabindex" class="client-link">
+                                    @if (hasLogo) { <img src="@c.LogoUrl" alt="" loading="lazy" /> }
+                                    <span class="client-name@(hasLogo ? "" : " client-name--lg")">@c.Name</span>
+                                    <span class="client-place">@(string.IsNullOrWhiteSpace(c.Locations) ? c.Category : c.Locations)</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="client-link">
+                                    @if (hasLogo) { <img src="@c.LogoUrl" alt="" loading="lazy" /> }
+                                    <span class="client-name@(hasLogo ? "" : " client-name--lg")">@c.Name</span>
+                                    <span class="client-place">@(string.IsNullOrWhiteSpace(c.Locations) ? c.Category : c.Locations)</span>
+                                </span>
+                            }
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+    </section>
+}

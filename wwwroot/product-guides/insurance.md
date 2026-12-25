@@ -21,7 +21,7 @@ Run submissions, quoting, placements, policies, renewals, claims, reinsurance, r
 
 ---
 
-# Insurance
+## Insurance
 
 *Product guide — Operations Insurance Module*
 

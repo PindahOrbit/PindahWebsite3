@@ -14,14 +14,17 @@ public class ZimsecController : Controller
     private readonly IZimsecSearchService _search;
     private readonly ZimsecAuthService _auth;
     private readonly IZimsecLibraryIndexer _indexer;
+    private readonly ZimsecCloudStore _cloud;
 
     public ZimsecController(
         ZimsecContext zimsecDb,
         IZimsecCatalogService catalog,
         IZimsecSearchService search,
         ZimsecAuthService auth,
-        IZimsecLibraryIndexer indexer)
+        IZimsecLibraryIndexer indexer,
+        ZimsecCloudStore cloud)
     {
+        _cloud = cloud;
         _zimsecDb = zimsecDb;
         _catalog = catalog;
         _search = search;
@@ -196,6 +199,16 @@ public class ZimsecController : Controller
         if (doc == null) return NotFound();
 
         var physicalPath = _catalog.ResolvePhysicalPath(doc.RelativePath);
+        if (physicalPath == null)
+        {
+            // Not on this host yet: pull it once from private cloud storage, then serve from disk.
+            var target = Path.Combine(_catalog.LibraryRoot, doc.RelativePath.Replace('/', Path.DirectorySeparatorChar));
+            if (await _cloud.TryDownloadAsync(doc.RelativePath, target, HttpContext.RequestAborted))
+            {
+                physicalPath = _catalog.ResolvePhysicalPath(doc.RelativePath);
+            }
+        }
+
         if (physicalPath == null) return NotFound();
 
         Response.Headers["Content-Disposition"] = $"inline; filename=\"{Uri.EscapeDataString(doc.FileName)}\"";

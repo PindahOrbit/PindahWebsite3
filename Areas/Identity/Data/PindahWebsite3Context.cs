@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PindahWebsite3.Areas.Identity.Data;
@@ -17,6 +17,18 @@ public class PindahWebsite3Context : IdentityDbContext<PindahWebsite3User>
     {
         base.OnModelCreating(builder);
 
+        // On Postgres (Supabase), keep every table out of the "public" schema: Supabase exposes
+        // public through its REST API, which would expose user and password-hash tables.
+        if (Database.IsNpgsql())
+        {
+            builder.HasDefaultSchema("pindah");
+        }
+
+        builder.Entity<CustomerStory>(entity =>
+        {
+            entity.HasIndex(c => c.Slug).IsUnique();
+        });
+
         builder.Entity<News>(entity =>
         {
             entity.HasIndex(n => n.Slug).IsUnique();
@@ -34,4 +46,6 @@ public class PindahWebsite3Context : IdentityDbContext<PindahWebsite3User>
     public DbSet<News> News { get; set; }
     public DbSet<Download> Downloads { get; set; }
     public DbSet<VideoGuide> VideoGuides { get; set; }
+    public DbSet<CustomerStory> CustomerStories { get; set; }
+    public DbSet<SystemPopup> SystemPopups { get; set; }
 }

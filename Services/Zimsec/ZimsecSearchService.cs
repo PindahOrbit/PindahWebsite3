@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PindahWebsite3.Data;
 using PindahWebsite3.Models.ZimsecLibrary;
@@ -41,72 +40,7 @@ public class ZimsecSearchService : IZimsecSearchService
         if (terms.Count == 0)
             return await BrowseFilteredAsync(level, subject, limit, cancellationToken);
 
-        var ftsQuery = BuildFtsQuery(terms);
-        var connectionString = _configuration.GetConnectionString("ZimsecContextConnection")
-            ?? "Data Source=zimsec.db";
-
-        await using var connection = new SqliteConnection(connectionString);
-        await connection.OpenAsync(cancellationToken);
-
-        var hits = new List<ZimsecSearchHit>();
-        var levelFacets = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        var subjectFacets = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-        var sql = """
-            SELECT d.Id, d.Title, d.FileName, d.Level, d.SubjectSlug, d.SubjectDisplay,
-                   bm25(DocumentSearch) AS rank,
-                   snippet(DocumentSearch, 5, '<mark>', '</mark>', '…', 32) AS snippet
-            FROM DocumentSearch
-            INNER JOIN Documents d ON d.Id = DocumentSearch.DocumentId
-            WHERE DocumentSearch MATCH @query
-            """;
-
-        if (!string.IsNullOrWhiteSpace(level))
-            sql += " AND d.Level = @level";
-        if (!string.IsNullOrWhiteSpace(subject))
-            sql += " AND d.SubjectSlug = @subject";
-
-        sql += " ORDER BY rank LIMIT @limit";
-
-        await using (var cmd = connection.CreateCommand())
-        {
-            cmd.CommandText = sql;
-            cmd.Parameters.AddWithValue("@query", ftsQuery);
-            if (!string.IsNullOrWhiteSpace(level))
-                cmd.Parameters.AddWithValue("@level", level.ToLowerInvariant());
-            if (!string.IsNullOrWhiteSpace(subject))
-                cmd.Parameters.AddWithValue("@subject", subject.ToLowerInvariant());
-            cmd.Parameters.AddWithValue("@limit", limit);
-
-            await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
-            while (await reader.ReadAsync(cancellationToken))
-            {
-                var lvl = reader.GetString(3);
-                var subj = reader.GetString(4);
-                levelFacets[lvl] = levelFacets.GetValueOrDefault(lvl) + 1;
-                subjectFacets[subj] = subjectFacets.GetValueOrDefault(subj) + 1;
-
-                hits.Add(new ZimsecSearchHit(
-                    reader.GetInt32(0),
-                    reader.GetString(1),
-                    reader.GetString(2),
-                    lvl,
-                    _catalog.FormatLevelDisplay(lvl),
-                    subj,
-                    reader.GetString(5),
-                    reader.GetDouble(6),
-                    reader.IsDBNull(7) ? string.Empty : reader.GetString(7),
-                    terms));
-            }
-        }
-
-        if (hits.Count == 0)
-        {
-            var fallback = await FallbackContainsSearchAsync(trimmed, level, subject, limit, cancellationToken);
-            return fallback;
-        }
-
-        return new ZimsecSearchResult(trimmed, hits.Count, hits, levelFacets, subjectFacets);
+        return await FallbackContainsSearchAsync(trimmed, level, subject, limit, cancellationToken);
     }
 
     private async Task<ZimsecSearchResult> BrowseFilteredAsync(
@@ -172,23 +106,6 @@ public class ZimsecSearchService : IZimsecSearchService
             if (t.Length >= 2) terms.Add(t);
         }
         return terms.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-    }
-
-    internal static string BuildFtsQuery(IReadOnlyList<string> terms)
-    {
-        if (terms.Count == 0) return string.Empty;
-
-        var parts = new List<string>();
-        foreach (var term in terms)
-        {
-            var escaped = term.Replace("\"", "\"\"");
-            if (term.Contains(' '))
-                parts.Add($"\"{escaped}\"");
-            else
-                parts.Add($"{escaped}*");
-        }
-
-        return string.Join(" AND ", parts);
     }
 
     private static string? BuildSnippetFromText(string text, string lowerQuery, IReadOnlyList<string> terms)

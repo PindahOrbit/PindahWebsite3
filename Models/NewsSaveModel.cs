@@ -23,4 +23,10 @@ public class NewsSaveModel
     public NewsStatus Status { get; set; } = NewsStatus.Published;
 
     public bool IsFeatured { get; set; }
+
+    /// <summary>Queue the post to publish at this Harare (CAT, UTC+2) time. Leave empty to save without scheduling.</summary>
+    public DateTime? ScheduledAtLocal { get; set; }
+
+    [MaxLength(1000)]
+    public string? SocialText { get; set; }
 }

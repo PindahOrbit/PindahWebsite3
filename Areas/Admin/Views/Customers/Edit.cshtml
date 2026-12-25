@@ -1,0 +1,74 @@
+@model CustomerStory
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add customer" : "Edit customer";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="small">&larr; All customers</a>
+    <h1 class="h3 mt-1">@ViewData["Title"]</h1>
+</div>
+
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+<form asp-action="Save" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label small fw-semibold"></label>
+        <input asp-for="Name" class="form-control form-control-sm" maxlength="200" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Slug" class="form-label small fw-semibold">Slug (URL)</label>
+        <input asp-for="Slug" class="form-control form-control-sm" maxlength="200" placeholder="generated from the name if empty" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Category" class="form-label small fw-semibold"></label>
+        <select asp-for="Category" class="form-select form-select-sm" asp-items="@(CustomerStoryCategories.All.Select(c => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(c, c)))"></select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Locations" class="form-label small fw-semibold">Branches / locations</label>
+        <input asp-for="Locations" class="form-control form-control-sm" maxlength="300" placeholder="e.g. Southerton, Westgate" />
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ModulesUsed" class="form-label small fw-semibold">Modules used</label>
+        <input asp-for="ModulesUsed" class="form-control form-control-sm" maxlength="300" placeholder="e.g. BasaRx, Logistics" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LogoUrl" class="form-label small fw-semibold">Logo URL</label>
+        <input asp-for="LogoUrl" class="form-control form-control-sm" maxlength="500" placeholder="https://pindah.org/images/clients/name.png" />
+        <div class="form-text">Use a full https:// address so basarx.com can show it too.</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="WebsiteUrl" class="form-label small fw-semibold">Customer website (optional)</label>
+        <input asp-for="WebsiteUrl" class="form-control form-control-sm" maxlength="500" />
+    </div>
+    <div class="col-12">
+        <label asp-for="Summary" class="form-label small fw-semibold">One-line summary</label>
+        <input asp-for="Summary" class="form-control form-control-sm" maxlength="400" />
+    </div>
+    <div class="col-12">
+        <label asp-for="Story" class="form-label small fw-semibold">Story: what Pindah did for them</label>
+        <textarea asp-for="Story" class="form-control form-control-sm" rows="9"></textarea>
+        <div class="form-text">Plain text; separate paragraphs with a blank line. Customers with no story appear in the logo strip but have no page.</div>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="SortOrder" class="form-label small fw-semibold">Sort order</label>
+        <input asp-for="SortOrder" type="number" class="form-control form-control-sm" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsPublished" class="form-check-input" />
+            <label asp-for="IsPublished" class="form-check-label small">Published</label>
+        </div>
+    </div>
+    <div class="col-md-6 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsHealth" class="form-check-input" />
+            <label asp-for="IsHealth" class="form-check-label small">Health customer: also show on basarx.com</label>
+        </div>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Cancel</a>
+    </div>
+</form>

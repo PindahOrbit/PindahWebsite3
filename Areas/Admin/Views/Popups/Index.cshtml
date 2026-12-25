@@ -1,0 +1,111 @@
+@model List<SystemPopup>
+@{
+    ViewData["Title"] = "Pop-ups";
+    var now = DateTime.UtcNow;
+    // Harare time is UTC+2 all year.
+    string Cat(DateTime utc) => utc.AddHours(2).ToString("dd MMM yyyy HH:mm");
+    string Status(SystemPopup p) =>
+        p.EndsAt <= now ? "Expired" : !p.IsEnabled ? "Off" : p.StartsAt > now ? "Scheduled" : "Live";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Pop-ups</h1>
+        <p class="text-muted mb-0">Notices shown once per browser, per system. They stop on their own at the end time (Harare time).</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h6">Add pop-up</h2>
+        <form asp-action="Create" method="post" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold" for="popupSystem">System</label>
+                <select name="System" id="popupSystem" class="form-select form-select-sm" required>
+                    @foreach (var system in SystemPopup.Systems)
+                    {
+                        <option value="@system.Key">@system.Value</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold" for="popupTheme">Theme</label>
+                <select name="Theme" id="popupTheme" class="form-select form-select-sm">
+                    @foreach (var theme in SystemPopup.Themes)
+                    {
+                        <option value="@theme.Key">@theme.Value</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold" for="popupTitle">Title</label>
+                <input type="text" name="Title" id="popupTitle" class="form-control form-control-sm" required maxlength="200" />
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold" for="popupMessage">Message</label>
+                <textarea name="Message" id="popupMessage" class="form-control form-control-sm" rows="3" required maxlength="1000"></textarea>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold" for="popupStarts">Starts (Harare time)</label>
+                <input type="datetime-local" name="StartsAtLocal" id="popupStarts" class="form-control form-control-sm" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold" for="popupEnds">Ends (Harare time)</label>
+                <input type="datetime-local" name="EndsAtLocal" id="popupEnds" class="form-control form-control-sm" required />
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="IsEnabled" value="true" id="popupEnabled" checked />
+                    <label class="form-check-label small" for="popupEnabled">On</label>
+                </div>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-sm">Add pop-up</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive bg-white border rounded">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Pop-up</th>
+                <th>System</th>
+                <th>Starts</th>
+                <th>Ends</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    <div class="fw-semibold">@item.Title</div>
+                    <div class="small text-muted text-truncate" style="max-width: 360px;">@item.Message</div>
+                </td>
+                <td>@(SystemPopup.Systems.GetValueOrDefault(item.System, item.System))</td>
+                <td class="text-nowrap">@Cat(item.StartsAt)</td>
+                <td class="text-nowrap">@Cat(item.EndsAt)</td>
+                <td>@Status(item)</td>
+                <td class="text-end text-nowrap">
+                    @if (item.EndsAt > now)
+                    {
+                        <form asp-action="SetEnabled" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="enabled" value="@(item.IsEnabled ? "false" : "true")" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">@(item.IsEnabled ? "Turn off" : "Turn on")</button>
+                        </form>
+                    }
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Remove this pop-up?');">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

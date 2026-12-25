@@ -36,6 +36,16 @@ public class News
     /// <summary>Display order among featured articles (1 = first). Null when not featured.</summary>
     public int? FeaturedRank { get; set; }
 
+    /// <summary>UTC time at which a queued draft is published automatically.</summary>
+    public DateTime? ScheduledAt { get; set; }
+
+    /// <summary>Hand-written, engaging text used for the social posts (falls back to a summary).</summary>
+    [MaxLength(1000)]
+    public string? SocialText { get; set; }
+
+    /// <summary>Set once the social automation has been told about this post.</summary>
+    public DateTime? SocialPostedAt { get; set; }
+
     [MaxLength(450)]
     public string? AuthorId { get; set; }
 

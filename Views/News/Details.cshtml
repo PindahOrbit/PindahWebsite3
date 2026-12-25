@@ -6,66 +6,55 @@
     ViewData["OgImage"] = Model.CoverImageUrl;
     ViewData["Author"] = Model.AuthorDisplayName;
     ViewData["PublishedTime"] = (Model.DatePublished ?? Model.DateCreated).ToString("yyyy-MM-ddTHH:mm:ssZ");
+    ViewData["FullBleed"] = true;
 }
 
-<div class="container py-4">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a asp-action="Index">News</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Article</li>
-        </ol>
-    </nav>
-
-    <article itemscope itemtype="https://schema.org/Article">
-        @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
-        {
-            <img src="@Model.CoverImageUrl" class="img-fluid rounded mb-4 w-100" alt="@Model.Heading" style="max-height: 400px; object-fit: cover;" itemprop="image" />
-        }
-
-        <h1 class="mb-3" itemprop="headline">@Model.Heading</h1>
-        
-        <meta itemprop="datePublished" content="@((Model.DatePublished ?? Model.DateCreated).ToString("yyyy-MM-ddTHH:mm:ssZ"))" />
-        <meta itemprop="author" content="@Model.AuthorDisplayName" />
-        <meta itemprop="publisher" content="Pindah Private Limited" />
-
-        <p class="text-muted mb-4">
-            <i class="bi bi-calendar"></i> Published on @((Model.DatePublished ?? Model.DateCreated).ToString("MMMM dd, yyyy"))
-            <span class="mx-2">·</span>
-            <i class="bi bi-person"></i> @Model.AuthorDisplayName
-            @if (Model.IsFeatured)
-            {
-                <span class="badge text-bg-warning ms-2">Featured</span>
-            }
-            @if (Model.Status != NewsStatus.Published)
-            {
-                <span class="badge text-bg-secondary ms-2">@Model.Status (preview)</span>
-            }
-        </p>
-
-        <div class="article-content">
-            @{
-                var trimmedContent = Model.Content.TrimStart();
-                var isHtml = trimmedContent.StartsWith("<") && Model.Content.Contains('>');
-            }
-            @if (isHtml)
-            {
-                @Html.Raw(Model.Content)
-            }
-            else
-            {
-                @foreach (var paragraph in Model.Content.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
+<article itemscope itemtype="https://schema.org/Article">
+    <header class="hero hero--page">
+        <div class="container" style="max-width: 880px">
+            <nav class="crumbs" aria-label="breadcrumb"><a asp-action="Index">Insights</a> &nbsp;/&nbsp; <span aria-current="page">Article</span></nav>
+            <h1 itemprop="headline" style="max-width:none">@Model.Heading</h1>
+            <meta itemprop="datePublished" content="@((Model.DatePublished ?? Model.DateCreated).ToString("yyyy-MM-ddTHH:mm:ssZ"))" />
+            <meta itemprop="author" content="@Model.AuthorDisplayName" />
+            <meta itemprop="publisher" content="Pindah Private Limited" />
+            <p class="hero-note mt-4 mb-0" style="max-width:none">
+                Published @((Model.DatePublished ?? Model.DateCreated).ToString("d MMMM yyyy"))@(string.IsNullOrEmpty(Model.AuthorDisplayName) ? "" : " · " + Model.AuthorDisplayName)
+                @if (Model.Status != NewsStatus.Published)
                 {
-                    var trimmed = paragraph.Trim();
-                    if (!string.IsNullOrEmpty(trimmed))
+                    <span class="pill ms-2" style="background:var(--paper-3);padding:.2rem .6rem;border-radius:999px;font-size:.78rem">@Model.Status (preview)</span>
+                }
+            </p>
+        </div>
+    </header>
+
+    <div class="section">
+        <div class="container" style="max-width: 880px">
+            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+            {
+                <img src="@Model.CoverImageUrl" class="w-100 mb-5" style="border-radius:var(--radius-lg);max-height:30rem;object-fit:cover" alt="@Model.Heading" itemprop="image" />
+            }
+            <div class="article-content">
+                @{
+                    var trimmedContent = Model.Content.TrimStart();
+                    var isHtml = trimmedContent.StartsWith("<") && Model.Content.Contains('>');
+                }
+                @if (isHtml)
+                {
+                    @Html.Raw(Model.Content)
+                }
+                else
+                {
+                    @foreach (var paragraph in Model.Content.Split(new[] { "\r\n\r\n", "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
                     {
-                        <p>@trimmed</p>
+                        var trimmed = paragraph.Trim();
+                        if (!string.IsNullOrEmpty(trimmed))
+                        {
+                            <p>@trimmed</p>
+                        }
                     }
                 }
-            }
+            </div>
+            <p class="mt-5"><a asp-action="Index" class="link-arrow" style="flex-direction:row-reverse">All insights</a></p>
         </div>
-    </article>
-
-    <div class="mt-5">
-        <a asp-action="Index" class="btn btn-outline-secondary">&larr; Back to News</a>
     </div>
-</div>
+</article>

@@ -7,12 +7,20 @@ using PindahWebsite3.Routing;
 using PindahWebsite3.Services.Zimsec;
 using Quartz;
 var builder = WebApplication.CreateBuilder(args);
+
+// Secrets (Ollama API key, admin seed password) live outside source control:
+// appsettings.Secrets.json (gitignored, kept beside the app on the server) or environment
+// variables such as Ollama__ApiKey / Admin__Password. Environment variables win.
+builder.Configuration.AddJsonFile("appsettings.Secrets.json", optional: true, reloadOnChange: true);
+builder.Configuration.AddEnvironmentVariables();
 var connectionString = builder.Configuration.GetConnectionString("PindahWebsite3ContextConnection") ?? throw new InvalidOperationException("Connection string 'PindahWebsite3ContextConnection' not found.");;
 
-builder.Services.AddDbContext<PindahWebsite3Context>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<PindahWebsite3Context>(options => DatabaseConfig.Configure(options, connectionString));
 
-var zimsecConnection = builder.Configuration.GetConnectionString("ZimsecContextConnection") ?? "Data Source=zimsec.db";
-builder.Services.AddDbContext<ZimsecContext>(options => options.UseSqlite(zimsecConnection));
+// ZIMSEC tables live in their own "zimsec" schema, so by default they share the main Supabase database.
+var zimsecConnection = builder.Configuration.GetConnectionString("ZimsecContextConnection") ?? connectionString;
+builder.Services.AddDbContext<ZimsecContext>(options => DatabaseConfig.Configure(options, zimsecConnection));
+builder.Services.AddHttpClient<PindahWebsite3.Services.Zimsec.ZimsecCloudStore>();
 
 builder.Services.AddScoped<IZimsecCatalogService, ZimsecCatalogService>();
 builder.Services.AddScoped<IZimsecSearchService, ZimsecSearchService>();
@@ -65,6 +73,9 @@ if (!builder.Environment.IsDevelopment())
 }
 builder.Services.AddResponseCaching();
 
+// SEO: http -> https is a permanent move, so tell crawlers with 301 instead of the default 307.
+builder.Services.AddHttpsRedirection(options => options.RedirectStatusCode = StatusCodes.Status301MovedPermanently);
+
 builder.Services.AddHttpClient<PindahWebsite3.Services.OllamaChatService>();
 builder.Services.AddScoped<PindahWebsite3.Services.SalesAgentService>();
 builder.Services.AddScoped<PindahWebsite3.Services.FeaturedNewsService>();
@@ -82,8 +93,31 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 
 // Quartz: Scheduled news generation (runs daily at 02:00 UTC)
+var newsGenerationEnabled = builder.Configuration.GetValue("NewsGeneration:Enabled", true);
+builder.Services.AddHttpClient<PindahWebsite3.Services.SocialNotifier>();
+builder.Services.AddTransient<PindahWebsite3.Services.PostEmailNotifier>();
 builder.Services.AddQuartz(q =>
 {
+    var publishKey = new JobKey("ScheduledPublishJob");
+    q.AddJob<ScheduledPublishJob>(publishKey);
+    q.AddTrigger(opts => opts
+        .ForJob(publishKey)
+        .WithIdentity("ScheduledPublishJob-trigger")
+        .WithCronSchedule("0 0/2 * * * ?")); // every 2 minutes: publish queued posts that are due
+
+    // Second Instagram post of the day: customer spotlight at 15:00 UTC = 17:00 Harare.
+    var spotlightKey = new JobKey("CustomerSpotlightJob");
+    q.AddJob<CustomerSpotlightJob>(spotlightKey);
+    q.AddTrigger(opts => opts
+        .ForJob(spotlightKey)
+        .WithIdentity("CustomerSpotlightJob-trigger")
+        .WithCronSchedule("0 0 15 * * ?"));
+
+    if (!newsGenerationEnabled)
+    {
+        return; // editors publish manually; set NewsGeneration:Enabled=true to resume AI drafts every 4 hours
+    }
+
     var jobKey = new JobKey("NewsGenerationJob");
     q.AddJob<NewsGenerationJob>(jobKey);
     q.AddTrigger(opts => opts
@@ -97,6 +131,17 @@ builder.Services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
 builder.Services.AddHostedService<ZimsecLibrarySyncHostedService>();
 
 var app = builder.Build();
+PindahWebsite3.Services.SocialCardRenderer.PhotoRoot = app.Environment.WebRootPath ?? string.Empty;
+
+// One-off: upload the ZIMSEC PDFs to private cloud storage:  dotnet PindahWebsite3.dll --upload-zimsec
+var uploadIndex = Array.IndexOf(args, "--upload-zimsec");
+if (uploadIndex >= 0)
+{
+    // Optional folder argument: dotnet PindahWebsite3.dll --upload-zimsec "D:\\path\\to\\wwwroot\\zimsec"
+    var store = app.Services.GetRequiredService<PindahWebsite3.Services.Zimsec.ZimsecCloudStore>();
+    var catalogRoot = uploadIndex + 1 < args.Length ? args[uploadIndex + 1] : Path.Combine(app.Environment.WebRootPath, "zimsec");
+    return await store.UploadAllAsync(catalogRoot);
+}
 
 using (var scope = app.Services.CreateScope())
 {
@@ -113,6 +158,39 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseDeveloperExceptionPage();
+
+// SEO: one indexed URL per page. www goes to the apex host, and the legacy /home/privacy and /home/sop
+// paths go to /privacy and /sop, all with 301 so search engines merge them.
+app.Use(async (context, next) =>
+{
+    var request = context.Request;
+    if (HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
+    {
+        var host = request.Host.Host;
+        if (host.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
+        {
+            var apex = host[4..] + (request.Host.Port.HasValue ? ":" + request.Host.Port : "");
+            context.Response.Redirect($"https://{apex}{request.PathBase}{request.Path}{request.QueryString}", permanent: true);
+            return;
+        }
+
+        var path = request.Path.Value ?? string.Empty;
+        string? target = path.TrimEnd('/').ToLowerInvariant() switch
+        {
+            "/home/privacy" => "/privacy",
+            "/home/sop" => "/sop",
+            _ => null
+        };
+        if (target != null)
+        {
+            context.Response.Redirect(target + request.QueryString, permanent: true);
+            return;
+        }
+    }
+
+    await next();
+});
+
 app.UseHttpsRedirection();
 if (!app.Environment.IsDevelopment())
 {
@@ -166,3 +244,4 @@ app.MapRazorPages();
 
 
 app.Run();
+return 0;

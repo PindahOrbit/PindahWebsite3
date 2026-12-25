@@ -13,7 +13,6 @@ public class SopController : Controller
     }
 
     [Route("/sop")]
-    [Route("/home/sop")]
     [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
     public IActionResult Index()
     {

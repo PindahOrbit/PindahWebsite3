@@ -44,3 +44,31 @@ From digitizing traditional school classrooms with **Frame** to securing complex
 ---
 
 © 2026 Pindah Private Limited. All rights reserved.
+---
+
+## Running and hosting
+
+### Database (survives hosting changes)
+
+The site's content, CMS and users live in `ConnectionStrings:PindahWebsite3ContextConnection`.
+
+- **Postgres only (Supabase).** There is no SQLite fallback: the app refuses to start without a Postgres connection string.
+  Put it in `appsettings.Secrets.json` (gitignored) or the `ConnectionStrings__PindahWebsite3ContextConnection` environment variable:
+
+  ```json
+  { "ConnectionStrings": { "PindahWebsite3ContextConnection": "postgresql://user:password@host/dbname?sslmode=require" } }
+  ```
+
+  Local development uses the same Supabase project. Tables live in the `pindah` schema (site, CMS, users, customer stories)
+  and `zimsec` schema (ZIMSEC library), outside Supabase's exposed `public` schema. Tables are created on first start;
+  later additions are created idempotently in `DbSeeder` (`CustomerStorySchema`).
+- **Customer stories** (`pindah."CustomerStories"`) are shared with basarx.com. The table and a read-only login
+  (`basarx_reader`) are created automatically on app start. Set `CustomerStories:ReaderPassword` in
+  `appsettings.Secrets.json`; basarx.com uses the same password in its own secrets file. No SQL needs to be run by hand.
+
+Large files (`wwwroot/installers`, `wwwroot/zimsec`) are not in the database; keep them on persistent storage.
+
+### Secrets
+
+Never commit secrets. Copy `appsettings.Secrets.example.json` to `appsettings.Secrets.json` on each machine, or use environment
+variables (`Ollama__ApiKey`, `Admin__Password`, `ConnectionStrings__PindahWebsite3ContextConnection`).
