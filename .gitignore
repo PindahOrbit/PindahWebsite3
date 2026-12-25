@@ -371,3 +371,8 @@ appsettings.Secrets.json
 
 # Local database backups (contain user data)
 backups/
+
+# Old SQLite databases (data now lives in Postgres)
+*.db
+*.db-shm
+*.db-wal
